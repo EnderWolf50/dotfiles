@@ -81,7 +81,7 @@ paths = [
 [[skills]]
 source = "EnderWolf50/skills"
 work = true
-paths = ["git/merge-pr", "workflow/bug-sweep"]
+paths = ["git/merge-pr", "workflow/bug-sweep", "workflow/sprint-worklog"]
 
 [[skills]]
 source = "EnderWolf50/fm"
