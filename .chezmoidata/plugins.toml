@@ -20,13 +20,6 @@ hosts = ["claude", "codex"]
 auto_update = true
 codex_sparse = [".claude-plugin", "plugin"]
 
-[agent_plugins.marketplaces.tempad-dev]
-source = "ecomfe/tempad-dev"
-hosts = ["claude", "codex"]
-claude_sparse = [".claude-plugin", "agent-plugin/targets/claude"]
-codex_sparse = [".agents", "agent-plugin/targets/codex"]
-codex_ref = "main"
-
 [[agent_plugins.plugins]]
 id = "guards@enderwolf50"
 hosts = ["claude", "codex", "agy"]
@@ -41,8 +34,4 @@ hosts = ["claude", "agy"]
 
 [[agent_plugins.plugins]]
 id = "impeccable@impeccable"
-hosts = ["claude", "codex", "agy"]
-
-[[agent_plugins.plugins]]
-id = "tempad-dev@tempad-dev"
 hosts = ["claude", "codex", "agy"]
