@@ -101,6 +101,27 @@ class AgentPlugins(unittest.TestCase):
             (Path(directory) / 'settings.json.bak-20261208-130000').write_text('new')
             self.assertEqual([p.name for p in prune(config, now=datetime(2026, 12, 8, 18))], ['settings.json.bak-20261206-090000-x'])   # the fourth newest
 
+    def test_agy_windows_hooks(self):
+        restore = namespace['agy_windows_hooks']
+        with tempfile.TemporaryDirectory() as directory:
+            source, target = Path(directory) / 'cc', Path(directory) / 'agy'
+            (source / 'hooks').mkdir(parents=True); target.mkdir()
+            posix = '[ ! -f "${CLAUDE_PLUGIN_ROOT}/x" ] || sh "${CLAUDE_PLUGIN_ROOT}/x" hook'
+            windows = r'cmd /c if exist "${CLAUDE_PLUGIN_ROOT}\x.cmd" "${CLAUDE_PLUGIN_ROOT}\x.cmd" hook'
+            (source / 'hooks/hooks.json').write_text(json.dumps({'hooks': {'Stop': [{'hooks': [
+                {'type': 'command', 'command': posix, 'commandWindows': windows}]}]}}))
+            converted = posix.replace('${CLAUDE_PLUGIN_ROOT}', '.')
+            (target / 'hooks.json').write_text(json.dumps({'p': {'Stop': [{'type': 'command', 'command': converted}],
+                                                                 'SessionStart': [{'type': 'command', 'command': 'node ./other.js'}]}}))
+            self.assertTrue(restore(source, target))
+            hooks = json.loads((target / 'hooks.json').read_text())
+            self.assertEqual(hooks['p']['Stop'][0]['command'], windows.replace('${CLAUDE_PLUGIN_ROOT}', '.'))
+            self.assertEqual(hooks['p']['SessionStart'][0]['command'], 'node ./other.js')
+            self.assertFalse(restore(source, target))   # idempotent
+            (target / '.antigravity-plugin').mkdir()
+            (target / 'hooks.json').write_text(json.dumps({'p': {'Stop': [{'type': 'command', 'command': converted}]}}))
+            self.assertFalse(restore(source, target))   # a native agy plugin keeps its own hooks
+
     def test_agy_installs_from_claude_copy(self):
         plan_agy = namespace['plan_agy']
         ids = [e['id'] for e in catalog['plugins'] if 'agy' in e['hosts']]
