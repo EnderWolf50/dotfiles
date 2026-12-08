@@ -14,7 +14,7 @@ A `CLAUDE.md` read in place of `AGENTS.md` may hold `@path` import lines, which 
 {{ if eq .agent "agy" -}}
 ## Skills
 
-Shared skills live in `~/.agents/skills`. The skill-patches plugin's hooks do not run in Antigravity, so before running a skill, read `<name>.patch/SKILL.md` yourself from `~/.claude/skills`, `~/.agents/skills`, then the repository's `.claude/skills` and `.agents/skills`, and apply them in that order, a later patch overriding an earlier one. A patch extends its base skill: run the base workflow.
+Shared skills live in `~/.agents/skills`. The skill-patches plugin injects a skill's patch as a system message before your next model call after you read the skill's `SKILL.md` with `read_file`, on a `$name` mention, or after a matching MCP call. When it has not, read `<name>.patch/SKILL.md` yourself from `~/.claude/skills`, `~/.agents/skills`, then the repository's `.claude/skills` and `.agents/skills`, and apply them in that order, a later patch overriding an earlier one. A patch extends its base skill: run the base workflow.
 
 A repository's `CLAUDE.md` is not loaded for you: where it exists and `AGENTS.md` does not, read it, and read each `@path` import line in it yourself (relative to that `CLAUDE.md`, `~/` against the home directory), once per file.
 
