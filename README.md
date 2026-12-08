@@ -66,6 +66,10 @@ agy has no command to add a Claude Code marketplace, so `sync-plugins.py` instal
 agy from the copy CC installed, and reinstalls it when CC's version changes. A plugin for agy therefore
 lists `claude` in its hosts too. The conversion keeps skills, agents and MCP servers and maps hooks to agy's
 events (`Bash` becomes `run_command`); hooks with no agy equivalent are skipped with a warning at install.
+A converted hook still reads Claude Code's input and answers in its format, which agy ignores, so a plugin whose
+hooks matter in agy ships `.antigravity-plugin/plugin.json` and its own root `hooks.json`; agy then loads that
+instead of converting. guards and skill-patches do (EnderWolf50/claude-plugins); Impeccable's engine reads agy's
+input itself.
 agy needs a Google sign-in on first run (`agy`).
 
 ## Claude Code and Codex
