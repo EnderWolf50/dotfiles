@@ -307,6 +307,17 @@ scoop   = "claude-code"
 note    = "This machine uses the native installer (~/.local/bin/claude.exe), which the scoop package also provides."
 
 [[tools]]
+name    = "Antigravity CLI"
+check   = "agy"
+purpose = "Google's coding agent; shares the MCP servers, plugins and ~/.agents/skills with Claude Code and Codex"
+used_by = "run_onchange_after_claude-mcp, sync-plugins.py"
+url     = "https://antigravity.google/docs/cli/install"
+after   = "agy (sign in with Google on first run)"
+cask    = "antigravity-cli"
+winget  = "Google.AntigravityCLI"
+note    = "This machine used the official script (irm https://antigravity.google/cli/install.ps1 | iex, into %LOCALAPPDATA%/agy/bin); agy update keeps either install current."
+
+[[tools]]
 name    = "opencode"
 check   = "opencode"
 purpose = "Open-source coding agent (the oc alias)"

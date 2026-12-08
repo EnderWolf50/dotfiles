@@ -1,7 +1,10 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Reconcile declared plugins through each host's native CLI. No shell execution or trust edits."""
+"""Reconcile declared plugins through each host's native CLI. No shell execution or trust edits.
+
+Antigravity (agy) has no way to add a Claude Code marketplace, so it installs each declared plugin from
+Claude Code's installed copy; `agy plugin install <dir>` converts it. Claude Code is therefore synced first."""
 import argparse
 from datetime import datetime
 import json
@@ -62,6 +65,24 @@ def plan(host, installed, marketplaces, update=False, catalog=CATALOG):
     return commands
 
 
+def plan_agy(installed, claude, update=False, catalog=CATALOG):
+    """Install a declared plugin Claude Code has but agy lacks, or whose agy copy is another version.
+
+    installed: agy name -> {"enabled", "version"}; claude: plugin id -> {"path", "version", "enabled"}.
+    A plugin disabled in either host stays as it is; update reinstalls every enabled one."""
+    commands = []
+    for entry in catalog["plugins"]:
+        if "agy" not in entry["hosts"]:
+            continue
+        source = claude.get(entry["id"])
+        if not source or not source.get("path") or source.get("enabled") is False:
+            continue
+        actual = installed.get(entry["id"].split("@", 1)[0])
+        if actual is None or (actual.get("enabled", True) and (update or actual.get("version") != source.get("version"))):
+            commands.append(["agy", "plugin", "install", source["path"]])
+    return commands
+
+
 def snapshot(host, home):
     if host == "codex":
         plugins = output([host, "plugin", "list", "--json"])["installed"]
@@ -96,21 +117,30 @@ def backup_config(home, host):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", choices=["claude", "codex", "all"], default="all")
+    parser.add_argument("--host", choices=["claude", "codex", "agy", "all"], default="all")
     parser.add_argument("--update", action="store_true", help="Refresh only declared marketplaces/plugins; preserve disabled entries")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    hosts = ["claude", "codex"] if args.host == "all" else [args.host]
+    hosts = ["claude", "codex", "agy"] if args.host == "all" else [args.host]
     failed = False
     for host in hosts:
         if not shutil.which(host):
             print(f"agent-plugins: {host} not installed, skipped")
             continue
         try:
-            installed, markets = snapshot(host, Path.home())
-            commands = plan(host, installed, markets, args.update)
-            if commands and not args.dry_run:
-                backup_config(Path.home(), host)
+            if host == "agy":
+                if not shutil.which("claude"):
+                    print("agent-plugins: agy needs Claude Code's plugin copies; claude not installed, skipped")
+                    continue
+                installed = {p["name"]: p for p in output(["agy", "plugin", "list", "--json"])}
+                claude = {p["id"]: {"path": p.get("installPath"), "version": p.get("version"), "enabled": p.get("enabled", True)}
+                          for p in output(["claude", "plugin", "list", "--json"]) if p.get("scope") == "user"}
+                commands = plan_agy(installed, claude, args.update)
+            else:
+                installed, markets = snapshot(host, Path.home())
+                commands = plan(host, installed, markets, args.update)
+                if commands and not args.dry_run:
+                    backup_config(Path.home(), host)
             for command in commands:
                 print("agent-plugins:", json.dumps(command, ensure_ascii=False), flush=True)
                 if not args.dry_run:

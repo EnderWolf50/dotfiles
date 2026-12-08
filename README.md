@@ -35,8 +35,8 @@ the shared mise config (`dot_config/mise/config.toml.tmpl`: node, uv, java on a 
 | `.chezmoidata/tools.toml` | Programs the PowerShell profile and Claude Code use (CLIs, language servers by `lang`); npm-registry ones install with `pnpm add -g` |
 | `.chezmoidata/statusline.toml` | Claude Code statusline options (`preset` layout, `theme` colors, `icons`) |
 | `.chezmoidata/skills.toml` | Global agent skills (`skills` CLI), as folder paths inside each source repo; `run_onchange_after_sync-skills.*` installs the missing ones from GitHub, runs `skills update` (only changed folders reinstall) and removes the rest, on change and on the first apply of each day |
-| `.chezmoidata/plugins.toml`, `dot_agents/sync-plugins.py.tmpl` | Shared native plugin catalog for CC and Codex; every apply installs missing entries, preserves local disabled choices, and uses host-specific refs/sparse checkouts |
-| `.chezmoidata/claude.toml` | Claude Code settings kept the same everywhere: set / merged / seeded / appended keys of `settings.json`, the user-scope MCP servers (`[claude.mcp]`, registered by `run_onchange_after_claude-mcp.*`; a server's `windows.args` are appended on Windows only, `~/` becoming the home directory; `agy = true` also registers it in Antigravity through `agy mcp add`). Removing a key here does not remove it from `settings.json` |
+| `.chezmoidata/plugins.toml`, `dot_agents/sync-plugins.py.tmpl` | Shared native plugin catalog for CC, Codex and Antigravity (agy); every apply installs missing entries, preserves local disabled choices, and uses host-specific refs/sparse checkouts; agy installs from CC's installed copy |
+| `.chezmoidata/claude.toml` | Claude Code settings kept the same everywhere: set / merged / seeded / appended keys of `settings.json`, the user-scope MCP servers (`[claude.mcp]`, registered in CC and agy by `run_onchange_after_claude-mcp.*` and merged into Codex by `sync-settings.py`; a server's `windows.args` are appended on Windows only, `~/` becoming the home directory). Removing a key here does not remove it from `settings.json` |
 | `.chezmoitemplates/agent-instructions.md.tmpl` | Shared global instructions, rendered as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, with tool-specific adapters |
 | `dot_codex/`, `run_after_codex-settings.*` | Codex instructions and a comment-preserving settings sync helper; every apply merges shared MCP connections, Claude instruction fallback and shared shell environment into the local Codex config |
 | `.chezmoitemplates/pwsh/` | PowerShell profile fragments, assembled by `Documents/PowerShell/Microsoft.PowerShell_profile.ps1.tmpl`; `*.local.ps1` there is machine-local and git-ignored |
@@ -49,6 +49,24 @@ the shared mise config (`dot_config/mise/config.toml.tmpl`: node, uv, java on a 
 | `run_after_claude-settings-drift.*` | After every apply, lists the plugins and marketplaces in `~/.claude/settings.json` that `claude.toml` does not know (a removal made on another machine, or a local `/plugin` install), and on a terminal asks whether to remove each one. `[claude.local]` in `claude.toml` holds the ones a machine keeps on purpose |
 | `run_onchange_after_update-check.*` | On the first apply of each day, prints what has an update (each outdated package from `bump -l`, and cua-driver's own check on Windows) without updating anything |
 | `.github/check.py` | Renders every target (`chezmoi archive`) and syntax-checks it, and pins how `modify_settings.json` appends lists; the pre-commit hook (`.lefthook.yml`, enable with `lefthook install`) runs it on this OS, CI on Linux |
+
+## Agent hosts
+
+Three agents share this setup: Claude Code (CC), Codex and Antigravity (`agy`). A change to anything they
+share (MCP servers, plugins, skills, instructions) names all three: what each host gets, or why one is left out.
+
+| Shared piece | CC | Codex | agy |
+|---|---|---|---|
+| MCP servers, `[claude.mcp]` | `claude mcp add -s user` | `~/.codex/config.toml` via `sync-settings.py` | `agy mcp add` (`~/.gemini/config/mcp_config.json`) |
+| Plugins, `plugins.toml` | marketplace install | marketplace install | `agy plugin install <CC's installed copy>`, which converts it |
+| Skills, `skills.toml` | linked from `~/.agents/skills` | `~/.agents/skills` | `~/.agents/skills` (discovered since agy 1.5.16) |
+| Global instructions | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | not shared yet |
+
+agy has no command to add a Claude Code marketplace, so `sync-plugins.py` installs each plugin declared for
+agy from the copy CC installed, and reinstalls it when CC's version changes. A plugin for agy therefore
+lists `claude` in its hosts too. The conversion keeps skills, agents and MCP servers and maps hooks to agy's
+events (`Bash` becomes `run_command`); hooks with no agy equivalent are skipped with a warning at install.
+agy needs a Google sign-in on first run (`agy`).
 
 ## Claude Code and Codex
 
@@ -94,14 +112,14 @@ See the plugin READMEs for coverage and failure behavior.
 ## Native agent plugins
 
 Declare a plugin once in `.chezmoidata/plugins.toml`, with its hosts and marketplace source. The shared
-catalog currently installs guards, skill-patches, TemPad Dev, Impeccable and pstack (CC only)
-through native CC/Codex CLIs. TemPad uses each host's generated package; sparse paths avoid cloning unrelated files.
+catalog currently installs guards, skill-patches, TemPad Dev, Impeccable and pstack (CC and agy only)
+through native CC/Codex/agy CLIs. TemPad uses each host's generated package; sparse paths avoid cloning unrelated files.
 CC marketplace declarations and seeded enablement come from this same catalog, replacing the entries
 previously kept in `claude.toml`. Other CC plugins and marketplaces remain in that file.
 
 `chezmoi apply` runs the shared helper after files are installed. It checks live native inventories,
 installs only missing entries, skips absent hosts, preserves local disabled choices, and leaves unrelated
-plugins alone. A failed install exits nonzero and is retried by the next apply. Native CLIs own caches;
+plugins alone. Hosts run in the order CC, Codex, agy, since agy installs from CC's copies. A failed install exits nonzero and is retried by the next apply. Native CLIs own caches;
 the helper backs up configuration/registries before changing them and never edits hook trust records.
 Removing a declaration does not uninstall anything. To preview or update only declared entries:
 

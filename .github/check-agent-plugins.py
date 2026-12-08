@@ -83,6 +83,24 @@ class AgentPlugins(unittest.TestCase):
         self.assertEqual(rendered['extraKnownMarketplaces']['tempad-dev']['source']['sparsePaths'],
                          catalog['marketplaces']['tempad-dev']['claude_sparse'])
 
+    def test_agy_installs_from_claude_copy(self):
+        plan_agy = namespace['plan_agy']
+        ids = [e['id'] for e in catalog['plugins'] if 'agy' in e['hosts']]
+        self.assertTrue(all('claude' in e['hosts'] for e in catalog['plugins'] if 'agy' in e['hosts']))
+        claude = {i: {'path': f'/c/{i}', 'version': '1.0', 'enabled': True} for i in ids}
+        self.assertEqual(len(plan_agy({}, claude)), len(ids))
+        current = {i.split('@')[0]: {'enabled': True, 'version': '1.0'} for i in ids}
+        self.assertEqual(plan_agy(current, claude), [])
+        self.assertEqual(len(plan_agy(current, claude, update=True)), len(ids))
+        name = ids[0].split('@')[0]
+        stale = dict(current, **{name: {'enabled': True, 'version': '0.9'}})
+        self.assertEqual(plan_agy(stale, claude), [['agy', 'plugin', 'install', f'/c/{ids[0]}']])
+        first = ['agy', 'plugin', 'install', f'/c/{ids[0]}']
+        disabled = dict(current, **{name: {'enabled': False, 'version': '0.9'}})
+        self.assertNotIn(first, plan_agy(disabled, claude, update=True))
+        off_in_claude = dict(claude, **{ids[0]: dict(claude[ids[0]], enabled=False)})
+        self.assertNotIn(first, plan_agy({}, off_in_claude))
+
     def test_agents_share_body_and_inherit_model(self):
         names = {'code-reviewer': 'CodeReviewer', 'implementer': 'Implementer',
                  'researcher': 'Researcher', 'retro-analyst': 'RetroAnalyst'}
