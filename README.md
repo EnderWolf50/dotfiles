@@ -37,7 +37,7 @@ the shared mise config (`dot_config/mise/config.toml.tmpl`: node, uv, java on a 
 | `.chezmoidata/skills.toml` | Global agent skills (`skills` CLI), as folder paths inside each source repo; `run_onchange_after_sync-skills.*` installs the missing ones from GitHub, runs `skills update` (only changed folders reinstall) and removes the rest, on change and on the first apply of each day |
 | `.chezmoidata/plugins.toml`, `dot_agents/sync-plugins.py.tmpl` | Shared native plugin catalog for CC, Codex and Antigravity (agy); every apply installs missing entries, preserves local disabled choices, and uses host-specific refs/sparse checkouts; agy installs from CC's installed copy |
 | `.chezmoidata/claude.toml` | Claude Code settings kept the same everywhere: set / merged / seeded / appended keys of `settings.json`, the user-scope MCP servers (`[claude.mcp]`, registered in CC and agy by `run_onchange_after_claude-mcp.*` and merged into Codex by `sync-settings.py`; a server's `windows.args` are appended on Windows only, `~/` becoming the home directory). Removing a key here does not remove it from `settings.json` |
-| `.chezmoitemplates/agent-instructions.md.tmpl` | Shared global instructions, rendered as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, with tool-specific adapters |
+| `.chezmoitemplates/agent-instructions.md.tmpl` | Shared global instructions, rendered as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/AGENTS.md` (agy's global rules), with tool-specific adapters |
 | `dot_codex/`, `run_after_codex-settings.*` | Codex instructions and a comment-preserving settings sync helper; every apply merges shared MCP connections, Claude instruction fallback and shared shell environment into the local Codex config |
 | `.chezmoitemplates/pwsh/` | PowerShell profile fragments, assembled by `Documents/PowerShell/Microsoft.PowerShell_profile.ps1.tmpl`; `*.local.ps1` there is machine-local and git-ignored |
 | `dot_config/` | starship, nvim (LazyVim), lazygit, herdr, ripgrep (Claude Code sessions only, via `RIPGREP_CONFIG_PATH`): shared by Windows and Linux |
@@ -60,7 +60,7 @@ share (MCP servers, plugins, skills, instructions) names all three: what each ho
 | MCP servers, `[claude.mcp]` | `claude mcp add -s user` | `~/.codex/config.toml` via `sync-settings.py` | `agy mcp add` (`~/.gemini/config/mcp_config.json`) |
 | Plugins, `plugins.toml` | marketplace install | marketplace install | `agy plugin install <CC's installed copy>`, which converts it |
 | Skills, `skills.toml` | linked from `~/.agents/skills` | `~/.agents/skills` | `~/.agents/skills` (discovered since agy 1.5.16) |
-| Global instructions | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | not shared yet |
+| Global instructions | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/AGENTS.md` (`dot_gemini/`) |
 
 agy has no command to add a Claude Code marketplace, so `sync-plugins.py` installs each plugin declared for
 agy from the copy CC installed, and reinstalls it when CC's version changes. A plugin for agy therefore

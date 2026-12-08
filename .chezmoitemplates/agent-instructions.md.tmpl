@@ -1,4 +1,4 @@
-{{/* Keep ## Language. The `language` setting alone drifts: this section was dropped as harness-covered in 925a722 and again in 99446bd, and replies turned English both times, most after subagent reports and compactions. Codex has no such setting. */ -}}
+{{/* Keep ## Language. The `language` setting alone drifts: this section was dropped as harness-covered in 925a722 and again in 99446bd, and replies turned English both times, most after subagent reports and compactions. Codex and agy have no such setting. */ -}}
 ## Language
 
 Write every reply to the user in 繁體中文; code, identifiers, commands, paths and technical terms stay as written. The pull toward English peaks right after English input, so hold the language there: relaying a subagent's or delegate's report, the first reply after a compaction, and a reply after a long English tool result or skill.
@@ -11,9 +11,17 @@ Shared skills live in `~/.agents/skills`. The skill-patches plugin injects a ski
 A `CLAUDE.md` read in place of `AGENTS.md` may hold `@path` import lines, which Codex leaves as text: read each referenced file yourself (relative to that `CLAUDE.md`, `~/` against the home directory), once per file.
 
 {{ end -}}
+{{ if eq .agent "agy" -}}
+## Skills
+
+Shared skills live in `~/.agents/skills`. The skill-patches plugin's hooks do not run in Antigravity, so before running a skill, read `<name>.patch/SKILL.md` yourself from `~/.claude/skills`, `~/.agents/skills`, then the repository's `.claude/skills` and `.agents/skills`, and apply them in that order, a later patch overriding an earlier one. A patch extends its base skill: run the base workflow.
+
+A repository's `CLAUDE.md` is not loaded for you: where it exists and `AGENTS.md` does not, read it, and read each `@path` import line in it yourself (relative to that `CLAUDE.md`, `~/` against the home directory), once per file.
+
+{{ end -}}
 ## Dotfiles
 
-chezmoi owns the targets `chezmoi managed` lists: parts of `~/.claude`, the shared files under `~/.codex`, `~/.gitconfig` and the shared `~/.config` entries. Change one through its source in `~/.local/share/chezmoi` (the `dotfiles` skill), not the target: a hand-edited target drifts, and the next `chezmoi apply` hangs the shell on an interactive prompt. A skill changes in its source repository (`.chezmoidata/skills.toml` names it), and a plugin in its marketplace repository. Any other file, such as one under `~/.claude/projects/`, is local: edit it in place.
+chezmoi owns the targets `chezmoi managed` lists: parts of `~/.claude`, the shared files under `~/.codex` and `~/.gemini`, `~/.gitconfig` and the shared `~/.config` entries. Change one through its source in `~/.local/share/chezmoi` (the `dotfiles` skill), not the target: a hand-edited target drifts, and the next `chezmoi apply` hangs the shell on an interactive prompt. A skill changes in its source repository (`.chezmoidata/skills.toml` names it), and a plugin in its marketplace repository. Any other file, such as one under `~/.claude/projects/`, is local: edit it in place.
 
 ## Commands for the user
 
