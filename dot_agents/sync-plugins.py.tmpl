@@ -159,7 +159,9 @@ def backup_config(home, host):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", choices=["claude", "codex", "agy", "all"], default="all")
-    parser.add_argument("--update", action="store_true", help="Refresh only declared marketplaces/plugins; preserve disabled entries")
+    # Updating is the default: nothing is pinned, so each apply brings declared marketplaces and plugins to latest.
+    parser.add_argument("--no-update", dest="update", action="store_false",
+                        help="Only install missing entries; skip refreshing declared marketplaces/plugins")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     hosts = ["claude", "codex", "agy"] if args.host == "all" else [args.host]
@@ -176,7 +178,8 @@ def main():
                 installed = {p["name"]: p for p in output(["agy", "plugin", "list", "--json"])}
                 claude = {p["id"]: {"path": p.get("installPath"), "version": p.get("version"), "enabled": p.get("enabled", True)}
                           for p in output(["claude", "plugin", "list", "--json"]) if p.get("scope") == "user"}
-                commands = plan_agy(installed, claude, args.update)
+                # agy follows CC's copy by version, so CC's update already moves it; forcing would reinstall all.
+                commands = plan_agy(installed, claude)
             else:
                 installed, markets = snapshot(host, Path.home())
                 commands = plan(host, installed, markets, args.update)

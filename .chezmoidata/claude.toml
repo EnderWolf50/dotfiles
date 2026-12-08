@@ -42,6 +42,7 @@ effortLevel = "high"
 
 [claude.merge.extraKnownMarketplaces."anthropic-agent-skills"]
 source = { source = "github", repo = "anthropics/skills" }
+autoUpdate = true
 
 # Shared native plugins and their marketplaces live in .chezmoidata/plugins.toml.
 

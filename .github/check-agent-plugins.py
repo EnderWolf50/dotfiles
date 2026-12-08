@@ -70,7 +70,7 @@ class AgentPlugins(unittest.TestCase):
         installed['guards@enderwolf50'] = False
         commands = plan('codex', installed, markets)
         self.assertEqual(commands[0], ['codex', 'plugin', 'marketplace', 'remove', 'enderwolf50'])
-        self.assertIn(entry['codex_ref'], commands[1])
+        self.assertEqual(commands[1], ['codex', 'plugin', 'marketplace', 'add', entry['source']])   # no --ref: tracks main
         self.assertNotIn(['codex', 'plugin', 'add', 'guards@enderwolf50'], commands)
         self.assertIn(['codex', 'plugin', 'add', 'skill-patches@enderwolf50'], commands)
 

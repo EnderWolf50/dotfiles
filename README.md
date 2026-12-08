@@ -126,20 +126,20 @@ CC marketplace declarations and seeded enablement come from this same catalog, r
 previously kept in `claude.toml`. Other CC plugins and marketplaces remain in that file.
 
 `chezmoi apply` runs the shared helper after files are installed. It checks live native inventories,
-installs only missing entries, skips absent hosts, preserves local disabled choices, and leaves unrelated
+installs missing entries and updates declared ones, skips absent hosts, preserves local disabled choices, and leaves unrelated
 plugins alone. Hosts run in the order CC, Codex, agy, since agy installs from CC's copies. A failed install exits nonzero and is retried by the next apply. Native CLIs own caches;
 the helper backs up configuration/registries before changing them (pruned to the three newest, none older than 7 days)
 and never edits hook trust records.
-Removing a declaration does not uninstall anything. To preview or update only declared entries:
+Removing a declaration does not uninstall anything. To preview, or to install without updating:
 
 ```powershell
 uv run --no-project --script "$HOME/.agents/sync-plugins.py" --dry-run
-uv run --no-project --script "$HOME/.agents/sync-plugins.py" --update
+uv run --no-project --script "$HOME/.agents/sync-plugins.py" --no-update   # only install missing entries
 ```
 
-Updates preserve disabled plugins. CC's existing auto-update marketplace preferences are retained.
-The Codex adapter marketplace is pinned to the tested adapter commit; bump `codex_ref` to adopt
-a newer reviewed release. Installing these hooks does not trust them: open Codex `/hooks`, review the
+Nothing is pinned. Every apply updates the declared marketplaces and plugins in CC and Codex (CC marketplaces
+also set `autoUpdate`), and agy reinstalls a plugin when CC's version changes. Updates preserve disabled plugins.
+A Codex hook whose definition changed needs trusting again. Installing these hooks does not trust them: open Codex `/hooks`, review the
 definitions and trust those you want active, then start a new chat. Third-party hook behavior still
 depends on its upstream package and OS; installation/inventory checks do not prove a hook ran.
 
