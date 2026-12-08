@@ -1,16 +1,27 @@
 {{ if ne .chezmoi.os "windows" -}}
 #!/bin/sh
-# Register the user-scope MCP servers listed in .chezmoidata/claude.toml ([claude.mcp]); reruns when
-# that list changes. Remove then add, so a new version or argument replaces the old entry.
+# Register the user-scope MCP servers listed in .chezmoidata/claude.toml ([claude.mcp]) in Claude Code and
+# Antigravity (agy); Codex gets them from sync-settings.py. Reruns when that list changes. Remove then add, so
+# a new version or argument replaces the old entry. A host that is not installed is skipped.
 {{ template "tool-path.sh" . }}
-command -v claude >/dev/null || { echo 'claude-mcp: claude not found, skipped' >&2; exit 0; }
+claude=; command -v claude >/dev/null && claude=1 || echo 'claude-mcp: claude not found, skipped' >&2
+agy=; command -v agy >/dev/null && agy=1 || echo 'claude-mcp: agy not found, skipped' >&2
 {{ range $name, $s := .claude.mcp -}}
+{{ $cmd := printf "%s" $s.command -}}
+{{ range $s.args }}{{ $cmd = printf "%s '%s'" $cmd . }}{{ end -}}
 # Registered either way; the server starts once its command is installed.
 command -v {{ $s.command }} >/dev/null ||
-  echo 'claude-mcp: {{ $name }} needs {{ $s.command }}; install it (uv: https://docs.astral.sh/uv), then restart Claude Code' >&2
-claude mcp remove -s user {{ $name }} >/dev/null 2>&1
-claude mcp add -s user {{ $name }} -- {{ $s.command }}{{ range $s.args }} '{{ . }}'{{ end }} >/dev/null ||
-  echo 'claude-mcp: adding {{ $name }} failed' >&2
+  echo 'claude-mcp: {{ $name }} needs {{ $s.command }}; install it (uv: https://docs.astral.sh/uv), then restart the agents' >&2
+if [ -n "$claude" ]; then
+  claude mcp remove -s user {{ $name }} >/dev/null 2>&1
+  claude mcp add -s user {{ $name }} -- {{ $cmd }} >/dev/null ||
+    echo 'claude-mcp: adding {{ $name }} to claude failed' >&2
+fi
+if [ -n "$agy" ]; then
+  agy mcp remove {{ $name }} >/dev/null 2>&1
+  agy mcp add {{ $name }} -- {{ $cmd }} >/dev/null ||
+    echo 'claude-mcp: adding {{ $name }} to agy failed' >&2
+fi
 {{ end -}}
 exit 0
 {{ end -}}
