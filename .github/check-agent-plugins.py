@@ -40,14 +40,14 @@ class AgentPlugins(unittest.TestCase):
 
     def test_missing_plugins_and_sparse_flags(self):
         commands = plan('codex', {}, set())
-        self.assertEqual(sum(c[1:4] == ['plugin', 'marketplace', 'add'] for c in commands), 3)
-        self.assertEqual(sum(c[1:3] == ['plugin', 'add'] for c in commands), 4)
-        tempad = next(c for c in commands if c[4:5] == ['ecomfe/tempad-dev'])
-        self.assertEqual(tempad.count('--sparse'), 2)
+        self.assertEqual(sum(c[1:4] == ['plugin', 'marketplace', 'add'] for c in commands), 2)
+        self.assertEqual(sum(c[1:3] == ['plugin', 'add'] for c in commands), 3)
+        impeccable = next(c for c in commands if c[4:5] == ['pbakaus/impeccable'])
+        self.assertEqual(impeccable.count('--sparse'), 2)
         cc = plan('claude', {}, set())
-        tempad = next(c for c in cc if c[4:5] == ['ecomfe/tempad-dev'])
-        self.assertEqual(tempad.count('--sparse'), 1)
         self.assertIn('--scope', cc[-1])
+        sparse = {'marketplaces': {'m': {'source': 'o/r', 'hosts': ['claude'], 'claude_sparse': ['a', 'b']}}, 'plugins': []}
+        self.assertEqual(plan('claude', {}, set(), catalog=sparse), [['claude', 'plugin', 'marketplace', 'add', 'o/r', '--sparse', 'a', 'b']])
 
     def test_repeated_sync_and_disabled_choices(self):
         installed = {entry['id']: False for entry in catalog['plugins']}
@@ -80,8 +80,6 @@ class AgentPlugins(unittest.TestCase):
         self.assertFalse(rendered['enabledPlugins']['ponytail@ponytail'])
         self.assertTrue(rendered['enabledPlugins']['local@local'])
         self.assertTrue(rendered['enabledPlugins']['guards@enderwolf50'])
-        self.assertEqual(rendered['extraKnownMarketplaces']['tempad-dev']['source']['sparsePaths'],
-                         catalog['marketplaces']['tempad-dev']['claude_sparse'])
 
     def test_agy_installs_from_claude_copy(self):
         plan_agy = namespace['plan_agy']

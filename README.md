@@ -112,8 +112,8 @@ See the plugin READMEs for coverage and failure behavior.
 ## Native agent plugins
 
 Declare a plugin once in `.chezmoidata/plugins.toml`, with its hosts and marketplace source. The shared
-catalog currently installs guards, skill-patches, TemPad Dev, Impeccable and pstack (CC and agy only)
-through native CC/Codex/agy CLIs. TemPad uses each host's generated package; sparse paths avoid cloning unrelated files.
+catalog currently installs guards, skill-patches, Impeccable and pstack (CC and agy only)
+through native CC/Codex/agy CLIs. Sparse paths (`claude_sparse`, `codex_sparse`) avoid cloning unrelated files.
 CC marketplace declarations and seeded enablement come from this same catalog, replacing the entries
 previously kept in `claude.toml`. Other CC plugins and marketplaces remain in that file.
 
