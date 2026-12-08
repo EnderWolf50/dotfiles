@@ -2,17 +2,18 @@
 # hosts: claude, codex, agy. Marketplaces apply to claude and codex only: agy installs each plugin from
 # Claude Code's installed copy (sync-plugins.py), so an agy plugin also needs claude in its hosts.
 # Existing local disabled states and unrelated plugins are preserved; removal is explicit.
+# Nothing is pinned: every marketplace tracks its default branch and auto-updates, and every apply updates the
+# declared plugins (sync-plugins.py), so CC, Codex and agy all run the latest release.
 [agent_plugins.marketplaces.enderwolf50]
 source = "EnderWolf50/claude-plugins"
 hosts = ["claude", "codex"]
 auto_update = true
-# Pin the Codex adapters to the reviewed commit; CC keeps its existing main source.
-codex_ref = "16b364776e639dd1438922df6bad1ed76b6d9f3a"
 
 # Claude only: cursor/plugins publishes no Codex package, and cursor-team-kit is not in its CC marketplace.
 [agent_plugins.marketplaces.cursor-plugins]
 source = "cursor/plugins"
 hosts = ["claude"]
+auto_update = true
 
 [agent_plugins.marketplaces.impeccable]
 source = "pbakaus/impeccable"
