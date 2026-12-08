@@ -85,6 +85,44 @@ def plan_agy(installed, claude, update=False, catalog=CATALOG):
     return commands
 
 
+def agy_windows_hooks(source, target):
+    """Give a converted agy hook its Claude Code `commandWindows`. agy runs hooks through cmd.exe on Windows but its
+    converter keeps only `command`, a POSIX line such as `[ -f x ] || sh x`, so the hook fails and agy skips it.
+    A plugin with `.antigravity-plugin` ships its own hooks.json and is left alone. Returns True when it rewrote one."""
+    source, target = Path(source), Path(target)
+    hooks_path = target / "hooks.json"
+    if (target / ".antigravity-plugin").exists() or not hooks_path.exists() or not (source / "hooks/hooks.json").exists():
+        return False
+    root = "${CLAUDE_PLUGIN_ROOT}"
+    windows = {}
+    for groups in json.loads((source / "hooks/hooks.json").read_text(encoding="utf-8-sig")).get("hooks", {}).values():
+        for group in groups:
+            for hook in group.get("hooks", []):
+                command = hook.get("commandWindows") or hook.get("windows")
+                if hook.get("command") and command:
+                    windows[hook["command"].replace(root, ".")] = command.replace(root, ".")
+    if not windows:
+        return False
+    hooks = json.loads(hooks_path.read_text(encoding="utf-8-sig"))
+    changed = False
+
+    def visit(node):
+        nonlocal changed
+        if isinstance(node, dict):
+            if node.get("command") in windows:
+                node["command"] = windows[node["command"]]
+                changed = True
+            for value in node.values():
+                visit(value)
+        elif isinstance(node, list):
+            for value in node:
+                visit(value)
+    visit(hooks)
+    if changed:
+        hooks_path.write_text(json.dumps(hooks, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return changed
+
+
 def snapshot(host, home):
     if host == "codex":
         plugins = output([host, "plugin", "list", "--json"])["installed"]
@@ -148,6 +186,12 @@ def main():
                 print("agent-plugins:", json.dumps(command, ensure_ascii=False), flush=True)
                 if not args.dry_run:
                     subprocess.run(command, check=True)
+            if host == "agy" and os.name == "nt" and not args.dry_run:
+                plugins = Path.home() / ".gemini/config/plugins"
+                for entry in CATALOG["plugins"]:
+                    source = claude.get(entry["id"]) if "agy" in entry["hosts"] else None
+                    if source and source.get("path") and agy_windows_hooks(source["path"], plugins / entry["id"].split("@", 1)[0]):
+                        print(f"agent-plugins: agy {entry['id']}: Windows hook commands restored", flush=True)
             if not commands:
                 print(f"agent-plugins: {host} up to date")
         except (subprocess.CalledProcessError, ValueError, OSError) as error:
