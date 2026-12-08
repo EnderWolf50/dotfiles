@@ -11,6 +11,14 @@ command -v {{ $s.command }} >/dev/null ||
 claude mcp remove -s user {{ $name }} >/dev/null 2>&1
 claude mcp add -s user {{ $name }} -- {{ $s.command }}{{ range $s.args }} '{{ . }}'{{ end }} >/dev/null ||
   echo 'claude-mcp: adding {{ $name }} failed' >&2
+{{ if and (hasKey $s "agy") $s.agy -}}
+# agy = true: also register it in Antigravity, when agy is installed.
+if command -v agy >/dev/null; then
+  agy mcp remove {{ $name }} >/dev/null 2>&1
+  agy mcp add {{ $name }} -- {{ $s.command }}{{ range $s.args }} '{{ . }}'{{ end }} >/dev/null ||
+    echo 'claude-mcp: adding {{ $name }} to agy failed' >&2
+fi
+{{ end -}}
 {{ end -}}
 exit 0
 {{ end -}}

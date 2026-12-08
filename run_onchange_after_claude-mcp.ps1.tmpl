@@ -8,5 +8,13 @@ if (-not (Get-Command {{ $s.command }} -ErrorAction SilentlyContinue)) { Write-W
 claude mcp remove -s user {{ $name }} *> $null
 claude mcp add -s user {{ $name }} -- {{ $s.command }}{{ range $s.args }} '{{ . }}'{{ end }}{{ if hasKey $s "windows" }}{{ range $s.windows.args }} '{{ includeTemplate "mcp-windows-arg" (dict "arg" . "home" $.chezmoi.homeDir) }}'{{ end }}{{ end }}
 if ($LASTEXITCODE) { Write-Warning 'claude-mcp: adding {{ $name }} failed' }
+{{ if and (hasKey $s "agy") $s.agy -}}
+# agy = true: also register it in Antigravity, when agy is installed.
+if (Get-Command agy -ErrorAction SilentlyContinue) {
+  agy mcp remove {{ $name }} *> $null
+  agy mcp add {{ $name }} -- {{ $s.command }}{{ range $s.args }} '{{ . }}'{{ end }}{{ if hasKey $s "windows" }}{{ range $s.windows.args }} '{{ includeTemplate "mcp-windows-arg" (dict "arg" . "home" $.chezmoi.homeDir) }}'{{ end }}{{ end }}
+  if ($LASTEXITCODE) { Write-Warning 'claude-mcp: adding {{ $name }} to agy failed' }
+}
+{{ end -}}
 {{ end -}}
 {{ end -}}

@@ -94,6 +94,16 @@ args = [
   "--user-data-dir", "~/AppData/Local/BraveSoftware/Brave-Browser/User Data",
 ]
 
+# figwright reads and writes the open Figma file through its Figma plugin (Plugin API, no REST token, so no
+# Figma API rate limit or Dev Mode seat). It is an MCP server, not a CLI: it has no CLI, and it holds the
+# WebSocket relay on 127.0.0.1:3055 that the plugin connects to. The plugin is a manual import in the Figma
+# desktop app from https://github.com/awdr74100/figwright/releases. Needs Node ^20.19 or >=22.12.
+# agy = true also registers it in Antigravity (agy mcp add); the Codex sync drops that key.
+[claude.mcp.figwright]
+command = "npx"
+args    = ["-y", "@figwright/mcp@latest"]
+agy     = true
+
 # local: plugins and marketplaces some machines keep on purpose. run_after_claude-settings-drift
 # lists every settings.json plugin or marketplace this file does not know, except these.
 [claude.local]
