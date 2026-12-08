@@ -40,7 +40,7 @@ A command for the user names its shell as the fence language and uses that shell
 
 ## Changes
 
-- Before editing a config file chezmoi does not own, copy it to `<file>.bak-<yyyymmdd>`. The reply lists every touched file, so a revert is one copy back.
+- Before editing a config file chezmoi does not own, copy it to `<file>.bak-<yyyymmdd-HHMMSS>`, then run `uv run --no-project --script ~/.agents/prune-backups.py <file>`: a file keeps at most its three newest backups, none older than 7 days. The reply lists every touched file and every deleted backup, so a revert is one copy back.
 - A visual choice (glyphs, colors, layout) goes to the user as options to preview (`html_preview`, or an HTML file to open), and the edit follows their pick.
 - Closing a pull request or an issue, or a choice between options, waits for the user's answer on that item. "繼續" or "continue" moves the other work forward, and the reply lists what still waits.
 - A pull request merges on a green pipeline where the repository has one. A pipeline that does not start (billing, quota) leaves the merge waiting and the reply says why. A local check does not stand in for it.

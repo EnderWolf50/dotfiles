@@ -95,7 +95,9 @@ in its inline dependency metadata and merges only:
 
 `~/.codex/config.toml` remains a local file: models, providers, unrelated desktop preferences, hooks, trust,
 plugins and unrelated settings and comments are preserved. Before each change the helper saves
-`config.toml.bak-YYYYMMDD-HHMMSS-microseconds`; unchanged applies do not rewrite it. Removing an MCP
+`config.toml.bak-YYYYMMDD-HHMMSS-microseconds`; unchanged applies do not rewrite it. Each backup is followed by a
+prune (`.chezmoitemplates/prune-backups.py`): a file keeps at most its three newest backups, none older than 7 days.
+Agents run the same rule by hand with `uv run --no-project --script ~/.agents/prune-backups.py <file>`. Removing an MCP
 entry from the shared list does not delete its existing registration from either agent.
 
 Restart Codex or start a new CLI session after applying. This setup covers local Codex installations;
@@ -120,7 +122,8 @@ previously kept in `claude.toml`. Other CC plugins and marketplaces remain in th
 `chezmoi apply` runs the shared helper after files are installed. It checks live native inventories,
 installs only missing entries, skips absent hosts, preserves local disabled choices, and leaves unrelated
 plugins alone. Hosts run in the order CC, Codex, agy, since agy installs from CC's copies. A failed install exits nonzero and is retried by the next apply. Native CLIs own caches;
-the helper backs up configuration/registries before changing them and never edits hook trust records.
+the helper backs up configuration/registries before changing them (pruned to the three newest, none older than 7 days)
+and never edits hook trust records.
 Removing a declaration does not uninstall anything. To preview or update only declared entries:
 
 ```powershell

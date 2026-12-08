@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tomllib
 
+{{ includeTemplate "prune-backups.py" . }}
+
 CATALOG = json.loads({{ .agent_plugins | toJson | toJson }})
 
 
@@ -113,6 +115,7 @@ def backup_config(home, host):
         if config.exists():
             backup = config.with_name(config.name + datetime.now().strftime(".bak-%Y%m%d-%H%M%S-%f"))
             shutil.copy2(config, backup)
+            prune_backups(config)
 
 
 def main():

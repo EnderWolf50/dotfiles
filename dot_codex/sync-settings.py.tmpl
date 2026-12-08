@@ -12,6 +12,8 @@ from datetime import datetime
 
 import tomlkit
 
+{{ includeTemplate "prune-backups.py" . }}
+
 {{ $palette := (index .themes .theme).palette -}}
 {{/* MCP servers as registered on this OS: a server's windows.args join its args on Windows only */ -}}
 {{ $mcp := dict -}}
@@ -56,6 +58,7 @@ def sync(path):
     if path.exists():
         backup = path.with_name(path.name + datetime.now().strftime(".bak-%Y%m%d-%H%M%S-%f"))
         shutil.copy2(path, backup)
+        prune_backups(path)
     # Replace only after parsing and writing succeeds. Reject a concurrent edit.
     fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=".config-sync-", suffix=".toml")
     try:

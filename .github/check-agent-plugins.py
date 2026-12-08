@@ -81,6 +81,26 @@ class AgentPlugins(unittest.TestCase):
         self.assertTrue(rendered['enabledPlugins']['local@local'])
         self.assertTrue(rendered['enabledPlugins']['guards@enderwolf50'])
 
+    def test_prune_backups(self):
+        from datetime import datetime
+        prune = namespace['prune_backups']
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / 'settings.json'
+            config.write_text('{}')
+            names = ['20261208-120000-1', '20261207', '20261206-090000-x', '20261205', '20261120-old', 'codemode']
+            for name in names:
+                (Path(directory) / f'settings.json.bak-{name}').write_text(name)
+            (Path(directory) / 'other.json.bak-20261101').write_text('other')
+            old = datetime(2026, 11, 1).timestamp()   # an undated backup ages by mtime
+            os.utime(Path(directory) / 'settings.json.bak-codemode', (old, old))
+            deleted = prune(config, now=datetime(2026, 12, 8, 18))
+            left = sorted(p.name for p in Path(directory).glob('*.bak-*'))
+            self.assertEqual(left, ['other.json.bak-20261101', 'settings.json.bak-20261206-090000-x',
+                                    'settings.json.bak-20261207', 'settings.json.bak-20261208-120000-1'])
+            self.assertEqual(len(deleted), 3)   # over seven days old, by name or by mtime
+            (Path(directory) / 'settings.json.bak-20261208-130000').write_text('new')
+            self.assertEqual([p.name for p in prune(config, now=datetime(2026, 12, 8, 18))], ['settings.json.bak-20261206-090000-x'])   # the fourth newest
+
     def test_agy_installs_from_claude_copy(self):
         plan_agy = namespace['plan_agy']
         ids = [e['id'] for e in catalog['plugins'] if 'agy' in e['hosts']]

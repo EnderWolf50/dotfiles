@@ -1,0 +1,14 @@
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""Prune a config file's backups: keep its three newest `<file>.bak-*` and delete any older than seven days.
+
+Usage: uv run --no-project --script ~/.agents/prune-backups.py <file>..."""
+import sys
+
+{{ includeTemplate "prune-backups.py" . }}
+
+if __name__ == "__main__":
+    for argument in sys.argv[1:]:
+        for backup in prune_backups(Path(argument).expanduser()):
+            print(f"deleted {backup}")
