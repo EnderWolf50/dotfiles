@@ -122,3 +122,7 @@ paths = ["."]
 [[skills]]
 source = "heygen-com/hyperframes"
 paths = ["skills/hyperframes"]
+
+[[skills]]
+source = "awdr74100/figwright"
+paths = ["skills/figma-build", "skills/figma-codegen"]  # drive the figwright MCP server (claude.toml)
