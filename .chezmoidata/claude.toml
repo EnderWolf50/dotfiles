@@ -28,8 +28,8 @@ CLAUDE_CODE_ENABLE_TODO_TOOLS      = "1"
 # it doesn't start with agent teams on, and Claude in Chrome is unavailable in it. For an agent-teams session, start
 # that one shell with CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0: a 0 anywhere keeps Code Mode off.
 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1"
-# MCP server startup limit (default 30000). The npx-launched servers take a median 6-16 s and a 90th percentile
-# of 24-62 s to connect on Windows (2026-12 MCP logs), so the default timed some out. sync-settings.py gives
+# MCP server startup limit (default 30000). Launched through npx, the servers took a median 6-16 s and a 90th
+# percentile of 24-62 s to connect on Windows (2026-12 MCP logs), so the default timed some out. sync-settings.py gives
 # Codex the same limit as each shared server's startup_timeout_sec; `agy mcp add` has no timeout flag.
 MCP_TIMEOUT                        = "120000"
 
@@ -65,12 +65,16 @@ allow = [
 # mcp: user-scope MCP servers shared by Claude Code (~/.claude.json, not settings.json), Codex
 # (~/.codex/config.toml, merged by sync-settings.py) and Antigravity (agy mcp add), registered by
 # run_onchange_after_claude-mcp whenever this list changes.
+# The servers start through bunx (bun from mise), not npx: to the first initialize reply, figwright took a median
+# 4.2 s through bunx against 11.2 s through npx (5 runs each, Windows, 2026-12-14). `bunx pkg@latest` asks the
+# registry on every run (https://bun.com/docs/pm/bunx), so @latest still tracks the newest release. Without
+# --bun, bunx honours the package's node shebang: the server itself still runs on Node.
 # playwright replaces the playwright@claude-plugins-official plugin, whose server shares one Chrome profile:
 # a second session failed with "Browser is already in use ... use --isolated". --isolated keeps
 # each session's profile in memory.
 [claude.mcp.playwright]
-command = "npx"
-args    = ["-y", "@playwright/mcp@latest", "--isolated"]
+command = "bunx"
+args    = ["@playwright/mcp@latest", "--isolated"]
 
 # playwright-ext drives the user's own running Edge/Chrome tabs, logged in to webmail and the like,
 # through the Playwright Extension (Chrome Web Store id mmlmfjhmonkocbjadbfplnigmagldckm). It is an MCP
@@ -78,8 +82,8 @@ args    = ["-y", "@playwright/mcp@latest", "--isolated"]
 # approve each connection; PLAYWRIGHT_MCP_EXTENSION_TOKEN (per browser profile, from the extension's
 # status page) skips that, and stays a machine-local env var, never committed here.
 [claude.mcp.playwright-ext]
-command = "npx"
-args    = ["-y", "@playwright/mcp@latest", "--extension"]
+command = "bunx"
+args    = ["@playwright/mcp@latest", "--extension"]
 
 # windows.args are appended on Windows only, resolved by .chezmoitemplates/mcp-windows-arg: a leading ~/ becomes
 # the home directory, %ProgramFiles% the Program Files folder, and a list names candidate paths of which the first
@@ -101,8 +105,8 @@ args = [
 # WebSocket relay on 127.0.0.1:3055 that the plugin connects to. The plugin is a manual import in the Figma
 # desktop app from https://github.com/awdr74100/figwright/releases. Needs Node ^20.19 or >=22.12.
 [claude.mcp.figwright]
-command = "npx"
-args    = ["-y", "@figwright/mcp@latest"]
+command = "bunx"
+args    = ["@figwright/mcp@latest"]
 
 # local: plugins and marketplaces some machines keep on purpose. run_after_claude-settings-drift
 # lists every settings.json plugin or marketplace this file does not know, except these.

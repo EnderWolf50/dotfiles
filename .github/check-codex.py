@@ -57,7 +57,7 @@ class CodexSettingsTests(unittest.TestCase):
         self.assertEqual(updated["mcp_servers"]["local"], original["mcp_servers"]["local"])
         self.assertFalse(updated["mcp_servers"]["playwright"]["enabled"])
         self.assertEqual(updated["mcp_servers"]["playwright"]["startup_timeout_sec"], 90)
-        self.assertEqual(updated["mcp_servers"]["playwright"]["command"], "npx")
+        self.assertEqual(updated["mcp_servers"]["playwright"]["command"], "bunx")
         self.assertEqual(updated["mcp_servers"]["playwright"]["args"][-1], "--isolated")
         self.assertEqual(updated["project_doc_fallback_filenames"], ["TEAM.md", "CLAUDE.md"])
         self.assertEqual(updated["shell_environment_policy"]["set"]["MY_LOCAL_ENV"], "keep")
@@ -71,7 +71,7 @@ class CodexSettingsTests(unittest.TestCase):
         self.assertEqual(namespace["STARTUP_TIMEOUT_SEC"], 120)
         result = tomllib.loads(merge_config('[mcp_servers.playwright]\nurl = "https://old.invalid"\n'))
         self.assertNotIn("url", result["mcp_servers"]["playwright"])
-        self.assertEqual(result["mcp_servers"]["playwright"]["command"], "npx")
+        self.assertEqual(result["mcp_servers"]["playwright"]["command"], "bunx")
 
     def test_windows_args_resolve_candidates(self):
         # SHARED is rendered for Windows; a candidate list in windows.args becomes one expanded path.
