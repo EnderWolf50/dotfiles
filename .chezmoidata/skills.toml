@@ -112,10 +112,6 @@ source = "upstash/context7"
 paths = ["skills/find-docs"]  # runs `npx ctx7@latest`; `ctx7 login` once per machine raises the rate limit
 
 [[skills]]
-source = "tinyfish-io/tinyfish-cookbook"
-paths = ["skills/use-tinyfish"]  # runs the tinyfish CLI (tools.toml)
-
-[[skills]]
 source = "blader/humanizer"
 paths = ["."]
 

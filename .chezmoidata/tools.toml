@@ -406,15 +406,6 @@ brew    = "pnpm"
 note    = "From corepack, which mise installs (`npm:corepack` in the global mise config): `corepack enable pnpm`."
 
 [[tools]]
-name    = "TinyFish CLI"
-check   = "tinyfish"
-purpose = "Web search and fetch for coding agents, free within rate limits"
-used_by = "the tinyfish-cookbook skills (skills.toml)"
-url     = "https://tinyfish.ai"
-after   = "tinyfish auth login (free API key, no card)"
-npm     = "@tiny-fish/cli"
-
-[[tools]]
 name    = "Railway CLI"
 check   = "railway"
 purpose = "Deploys and manages Railway projects"
