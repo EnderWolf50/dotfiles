@@ -28,6 +28,10 @@ CLAUDE_CODE_ENABLE_TODO_TOOLS      = "1"
 # it doesn't start with agent teams on, and Claude in Chrome is unavailable in it. For an agent-teams session, start
 # that one shell with CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0: a 0 anywhere keeps Code Mode off.
 CLAUDE_CODE_EXPERIMENTAL_CODE_MODE = "1"
+# MCP server startup limit (default 30000). The npx-launched servers take a median 6-16 s and a 90th percentile
+# of 24-62 s to connect on Windows (2026-12 MCP logs), so the default timed some out. sync-settings.py gives
+# Codex the same limit as each shared server's startup_timeout_sec; `agy mcp add` has no timeout flag.
+MCP_TIMEOUT                        = "120000"
 
 [claude.merge.worktree]
 baseRef = "fresh"

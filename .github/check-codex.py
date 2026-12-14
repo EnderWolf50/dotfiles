@@ -36,7 +36,7 @@ url = "https://example.invalid/mcp"
 command = "old-npx"
 args = ["old"]
 enabled = false
-startup_timeout_sec = 120
+startup_timeout_sec = 90
 
 [shell_environment_policy.set]
 MY_LOCAL_ENV = "keep"
@@ -56,7 +56,7 @@ class CodexSettingsTests(unittest.TestCase):
         self.assertIn('# keep this comment', result)
         self.assertEqual(updated["mcp_servers"]["local"], original["mcp_servers"]["local"])
         self.assertFalse(updated["mcp_servers"]["playwright"]["enabled"])
-        self.assertEqual(updated["mcp_servers"]["playwright"]["startup_timeout_sec"], 120)
+        self.assertEqual(updated["mcp_servers"]["playwright"]["startup_timeout_sec"], 90)
         self.assertEqual(updated["mcp_servers"]["playwright"]["command"], "npx")
         self.assertEqual(updated["mcp_servers"]["playwright"]["args"][-1], "--isolated")
         self.assertEqual(updated["project_doc_fallback_filenames"], ["TEAM.md", "CLAUDE.md"])
@@ -66,6 +66,9 @@ class CodexSettingsTests(unittest.TestCase):
     def test_new_config_and_transport_change(self):
         config = tomllib.loads(merge_config(""))
         self.assertEqual(config["project_doc_fallback_filenames"], ["CLAUDE.md"])
+        for name in namespace["SHARED"]["mcp_servers"]:
+            self.assertEqual(config["mcp_servers"][name]["startup_timeout_sec"], namespace["STARTUP_TIMEOUT_SEC"])
+        self.assertEqual(namespace["STARTUP_TIMEOUT_SEC"], 120)
         result = tomllib.loads(merge_config('[mcp_servers.playwright]\nurl = "https://old.invalid"\n'))
         self.assertNotIn("url", result["mcp_servers"]["playwright"])
         self.assertEqual(result["mcp_servers"]["playwright"]["command"], "npx")
