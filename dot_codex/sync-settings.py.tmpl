@@ -24,6 +24,8 @@ import tomlkit
 {{   end -}}
 {{   $_ := set $mcp $name (set (omit $s "windows") "args" $args) -}}
 {{ end -}}
+# Codex's default MCP startup limit is 30 s; shared servers get Claude Code's MCP_TIMEOUT unless set locally.
+STARTUP_TIMEOUT_SEC = {{ div (atoi .claude.merge.env.MCP_TIMEOUT) 1000 }}
 SHARED = json.loads({{ dict "mcp_servers" $mcp "tui" (dict "theme" .theme) "desktop" (dict "appearanceDarkChromeTheme" (dict "accent" $palette.accent "accentSource" "custom" "surface" $palette.bg "ink" $palette.fg)) "shell_environment_policy" (dict "set" (dict "LEFTHOOK_OUTPUT" .claude.merge.env.LEFTHOOK_OUTPUT)) | toJson | toJson }})
 
 
@@ -46,6 +48,10 @@ def merge_config(original, shared=SHARED):
         for key in ("url", "http_headers", "env_http_headers", "bearer_token_env_var"):
             server.pop(key, None)
     merge(config, shared)
+    for name in shared["mcp_servers"]:
+        server = config["mcp_servers"][name]
+        if "startup_timeout_sec" not in server and "startup_timeout_ms" not in server:
+            server["startup_timeout_sec"] = STARTUP_TIMEOUT_SEC
     return tomlkit.dumps(config)
 
 

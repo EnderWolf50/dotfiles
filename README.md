@@ -90,7 +90,7 @@ in its inline dependency metadata and merges only:
   tell Codex to read those files itself.
 - MCP connection fields from `[claude.mcp]` in `.chezmoidata/claude.toml` (currently isolated
   Playwright, `playwright-ext`, which drives the user's own browser through the Playwright
-  Extension, and `figwright`, which reads and writes Figma through its plugin). Other servers, and policy fields such as `enabled` on shared servers, stay local.
+  Extension, and `figwright`, which reads and writes Figma through its plugin). Each shared server also gets `startup_timeout_sec` from Claude Code's `MCP_TIMEOUT` when it has none. Other servers, and policy fields such as `enabled` or a local `startup_timeout_sec` on shared servers, stay local.
 - `LEFTHOOK_OUTPUT` from Claude into Codex's shell environment.
 - The shared theme into `tui.theme` and desktop dark chrome accent, background and foreground.
   `dot_codex/themes/vesper.tmTheme.tmpl` generates CLI highlighting from the same palette; desktop
