@@ -47,10 +47,6 @@ autoUpdate = true
 # Shared native plugins and their marketplaces live in .chezmoidata/plugins.toml.
 
 # append: list entries added to an object's list when missing; the machine's own entries stay.
-# Asked first even in auto mode: TinyFish agent and browser runs bill per step / minute (search and fetch are free).
-[claude.append.permissions]
-ask = ["Bash(tinyfish agent:*)", "Bash(tinyfish browser:*)", "PowerShell(tinyfish agent:*)", "PowerShell(tinyfish browser:*)"]
-
 # Auto-mode classifier exceptions (prose, read by the classifier; "$defaults" keeps the built-in list).
 # permissions.allow cannot cover these: ~/.claude is a protected path, and a cwd-free Bash rule would
 # allow the same git commands in every repo. The classifier denied each case in the user's own repos
