@@ -4,6 +4,13 @@
 """Show each agent provider's quota windows with their reset times, to pick where delegated work goes.
 
 Usage: uv run --no-project --script ~/.agents/usage-snapshot.py [--json] [--fresh]
+       uv run --no-project --script ~/.agents/usage-snapshot.py --hook   (Claude Code PreToolUse hook)
+
+With --hook it reads a `delegate_task` call on stdin (the T3 tool; claude.toml registers the hook), finds
+the quota its `target` draws on, and answers in Claude Code's hook format: it denies the call when that
+quota is `blocked`, naming the reset time, and otherwise adds the quota line to Claude's context. A
+target it cannot place (another Claude login) passes with a note that its quota is unknown; a call with no
+target inherits the parent's provider and passes silently.
 
 Sources, read only (none of them spends quota):
 - Claude: the Claude Code OAuth usage endpoint, with the login in ~/.claude/.credentials.json. A T3
@@ -162,11 +169,69 @@ def read_all(fresh):
     return rows, errors
 
 
+# (providerInstanceId or driverKind, model prefix) -> (provider, group) in the snapshot; the first match wins
+TARGETS = [
+    ("codex", "", "codex", None),
+    ("antigravity", "gemini", "antigravity", "Gemini Models"),
+    ("antigravity", "", "antigravity", "Claude and GPT models"),
+    ("claudeAgent", "", "claude", "~/.claude login"),
+]
+
+
+def describe(r):
+    resets = f", resets {local(r['resets_at']):%m-%d %H:%M}" if r["resets_at"] else ""
+    as_of = f", as of {local(r['as_of']):%m-%d %H:%M}" if r["as_of"] else ""
+    return f"{r['window']} {r['used_pct']:.0f}% used{resets}{as_of} ({r['verdict']})"
+
+
+def hook():
+    call = json.load(sys.stdin)
+    target = (call.get("tool_input") or {}).get("target") or {}
+    instance = target.get("providerInstanceId") or target.get("driverKind") or ""
+    if not instance:
+        return  # the child inherits the parent's provider: nothing to compare
+    model = target.get("model") or ""
+    match = next(((p, g) for inst, prefix, p, g in TARGETS if instance == inst and model.startswith(prefix)), None)
+    if match is None:
+        note = f"usage-snapshot: no quota reading for target {instance or '(inherited)'}; treat its quota as unknown."
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note}}))
+        return
+    provider, group = match
+    rows, errors = read_all(False)
+    mine = [r for r in rows if r["provider"] == provider and (group is None or r["group"] == group)]
+    if not mine:
+        why = errors.get(provider, "no reading")
+        note = f"usage-snapshot: {provider} quota unknown ({why}); treat it as unknown, not free."
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note}}))
+        return
+    worst = max((r["verdict"] for r in mine), key=RANK.get)
+    label = f"{provider} / {mine[0]['group']}"
+    others = sorted({f"{r['provider']} / {r['group']}" for r in rows if r["verdict"] == "spend"} - {label})
+    lines = [f"usage-snapshot {label}: {worst}. " + "; ".join(describe(r) for r in mine) + "."]
+    if others:
+        lines.append("Quota that resets within the hour, lost unused: " + ", ".join(others) + ".")
+    if worst == "blocked":
+        lines.append("Delegate to another provider, or wait for the reset if it comes within 30 minutes.")
+        out = {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": " ".join(lines)}
+    else:
+        if worst == "save":
+            lines.append("Little quota left for its window: give it a short task or pick another provider.")
+        out = {"hookEventName": "PreToolUse", "additionalContext": " ".join(lines)}
+    print(json.dumps({"hookSpecificOutput": out}))
+
+
 def local(iso):
     return parse_time(iso).astimezone()
 
 
 def main():
+    if "--hook" in sys.argv:
+        try:
+            hook()
+        except Exception as e:  # a broken reading never blocks a delegation
+            note = f"usage-snapshot hook failed ({type(e).__name__}: {e}); quota unknown."
+            print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": note}}))
+        return
     rows, errors = read_all("--fresh" in sys.argv)
     if "--json" in sys.argv:
         print(json.dumps({"now": NOW.isoformat(), "windows": rows, "errors": errors}, indent=1))
