@@ -11,5 +11,5 @@ A pstack role value `<model> <effort>` whose model is not a Claude model runs as
 - Start every child of one fan-out in one message, `mode: "async"`, then follow each task's `next` until it finishes. Claude entries in the same list still go through `Agent`.
 - Vendor for the cross-judge check: `gpt-*` is OpenAI, `gemini-*` is Google, so either can judge when the parent is Claude.
 - Detection: these slugs are valid when `orchestrator_capabilities` lists the model under a provider with `canRunChildTask: true`. `/pstack:setup-pstack` counts them as detected on that basis.
-- Quota: both subscriptions are the lower tiers (Codex Plus, Gemini AI Pro). Keep these entries at `high`, never `xhigh` or above. When a child fails on a usage limit or the provider is disabled, drop that entry, go on with N-1, and say which entry dropped and why.
+- Quota: both subscriptions are the lower tiers (Codex Plus, Gemini AI Pro). Keep these entries at `high`, never `xhigh` or above. Before the fan-out, run `~/.agents/usage-snapshot.py` (global instructions, Tools) and drop an entry whose provider it marks `blocked` or `save`. When a child fails on a usage limit or the provider is disabled, drop that entry, go on with N-1, and say which entry dropped, why, and when its quota resets.
 - Outside T3 (no `delegate_task` tool), fall back to the adapter: omit `model` and say so.
