@@ -65,6 +65,7 @@ A command for the user names its shell as the fence language and uses that shell
 - Keep at most five delegated tasks running at once; the next one starts when one finishes.
 - A background-task notice that the task is still running ends the turn with no text. A finish, a failure, or a question for the user gets one reply.
 {{ end -}}
+- Before delegating to a provider other than your own, or fanning out across providers, read their quotas with `uv run --no-project --script ~/.agents/usage-snapshot.py`: each 5-hour and weekly window's use, reset time and verdict. Leave out a provider marked `blocked`, or `save` for a long task; give the work to one marked `spend`, whose quota resets within the hour and is lost unused; a provider it cannot read counts as unknown, not free. A child that hits a usage limit retries on another provider, or waits for that reset when it comes within 30 minutes. The reply names the provider skipped and its reset time.
 - A scripted batch of edits asserts each search string occurs exactly once and inserts each replacement literally, so a `$` stays a `$`: a function in JavaScript (`s.replace(a, () => b)`), `str.replace` in Python, or `re.sub` with a lambda.
 {{- if ne .chezmoi.os "windows" }}
 - The shell is zsh with `noclobber`: overwrite an existing file with `>|`.
