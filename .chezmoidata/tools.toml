@@ -275,6 +275,16 @@ brew    = "jq"
 scoop   = "jq"
 
 [[tools]]
+name    = "ccache"
+check   = "ccache"
+purpose = "Compiler cache: React Native Android builds skip C++ files already compiled in another checkout"
+used_by = "work repos whose Gradle build adds ccache as the CMake compiler launcher when it is on PATH"
+url     = "https://ccache.dev"
+brew    = "ccache"
+scoop   = "ccache"
+note    = "Settings come from the build that calls it (base_dir, hash_dir), so no ccache.conf is kept here."
+
+[[tools]]
 name    = "GitHub CLI"
 check   = "gh"
 purpose = "GitHub credentials for git (`gh auth login` once)"
