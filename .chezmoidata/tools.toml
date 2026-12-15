@@ -376,6 +376,16 @@ go      = "github.com/EnderWolf50/fm"
 note    = "Needs ffmpeg and ImageMagick (below). The repository is private: git has to be signed in to GitHub, and go install reads GOPRIVATE from go/env, which apply writes after this script runs, so a new machine installs fm on its second apply."
 
 [[tools]]
+name    = "bottom"
+check   = "btm"
+purpose = "Terminal system monitor: CPU, memory, disks, network and processes, with graphs and a process tree"
+used_by = "you, in a shell"
+url     = "https://github.com/ClementTsang/bottom"
+brew    = "bottom"
+winget  = "Clement.bottom"
+scoop   = "bottom"
+
+[[tools]]
 name    = "A Nerd Font"
 purpose = "Icons in eza and the prompt glyphs; the terminal has to use one"
 used_by = "50-ls, 20-prompt, Claude Code statusline"
