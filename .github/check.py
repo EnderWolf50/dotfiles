@@ -85,5 +85,13 @@ if (r.returncode or "Machine-only rule" not in allow or allow.count("$defaults")
         or not any(v.startswith("Own-repo cleanup:") for v in allow)):
     failed += 1
     print(f"dot_claude/modify_settings.json: append lost or duplicated autoMode.allow entries: {allow or r.stderr.strip()}")
+# A second apply changes nothing: an appended object (a hook entry) whose keys do not read back equal from
+# settings.json would be added again on every apply.
+if not r.returncode:
+    again = subprocess.run(["chezmoi", "execute-template", "--source", ".", "--with-stdin", "-f", "dot_claude/modify_settings.json"],
+                           input=r.stdout, capture_output=True, text=True, encoding="utf-8")
+    if again.returncode or json.loads(again.stdout or "{}") != json.loads(r.stdout):
+        failed += 1
+        print(f"dot_claude/modify_settings.json: a second apply changes settings.json: {again.stderr.strip() or 'appended entries duplicated'}")
 
 sys.exit(failed and 1)

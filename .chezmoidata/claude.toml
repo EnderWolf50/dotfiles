@@ -62,6 +62,14 @@ allow = [
   "Own plugin edits: editing files of the user's own EnderWolf50/claude-plugins plugins under ~/.claude/plugins/marketplaces/enderwolf50/ or ~/.claude/plugins/cache/enderwolf50/ is allowed when the user asked for that change; it adds no permission rule, hook or guard bypass.",
 ]
 
+# The delegate quota check: before T3's delegate_task starts a child, `usage-snapshot.py --hook` denies a
+# target whose quota is blocked and tells Claude the rest (dot_agents/usage-snapshot.py). A cold reading
+# takes about 25 s (agy usage); past the timeout the call goes ahead unchecked.
+[claude.append.hooks]
+PreToolUse = [
+  { matcher = "mcp__t3-code__delegate_task", hooks = [{ type = "command", timeout = 120, command = "uv run --no-project --script \"$HOME/.agents/usage-snapshot.py\" --hook" }] },
+]
+
 # mcp: user-scope MCP servers shared by Claude Code (~/.claude.json, not settings.json), Codex
 # (~/.codex/config.toml, merged by sync-settings.py) and Antigravity (agy mcp add), registered by
 # run_onchange_after_claude-mcp whenever this list changes.
