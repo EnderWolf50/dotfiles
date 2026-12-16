@@ -437,6 +437,17 @@ brew    = "railway"
 npm     = "@railway/cli"
 
 [[tools]]
+name    = "REA"
+check   = "rea"
+purpose = "Reverse-engineers binaries, apps and web pages from the shell, and serves the `rea` MCP server"
+used_by = "the reverse-engineer-anything skill, which `rea setup` installs with the MCP registration"
+personal = true
+url     = "https://rea.tools"
+npm     = "rea-agents"
+after   = "rea setup --client claude_code --yes; on Windows then set mcpServers.rea in ~/.claude.json to command cmd.exe, args /d /c rea mcp"
+note    = "Claude Code only: Codex and Antigravity get no rea server. `rea setup` registers it with absolute paths to mise's node and pnpm's hashed global store, which break on the next Node or rea upgrade; the pnpm `rea` shim does not move. The registration stays local, not in claude.toml [claude.mcp], which has no personal switch."
+
+[[tools]]
 name    = "uv"
 check   = "uvx"
 purpose = "Runs ~/.codex/sync-settings.py (uv run --script)"
