@@ -94,8 +94,13 @@ class AgentPlugins(unittest.TestCase):
                 config.write_text(config.parent.name)
             backup(two, now=datetime(2026, 12, 1))
             for day in (5, 6, 7):
+                one.write_text(str(day))
                 saved, deleted = backup(one, now=datetime(2026, 12, day))
-                self.assertEqual((saved.read_text(), deleted), ('one', []))
+                self.assertEqual((saved.read_text(), deleted), (str(day), []))
+            self.assertRegex(saved.parent.name, r'^one--settings\.json-[0-9a-f]{8}$')
+            again, deleted = backup(one, now=datetime(2026, 12, 7, 12))
+            self.assertEqual((again.read_text(), deleted), ('7', [saved]))   # unchanged: replaces the newest
+            one.write_text('8')
             saved, deleted = backup(one, now=datetime(2026, 12, 8, 18))
             # the fourth newest of this file, and the other file's backup past seven days
             self.assertEqual(sorted(p.name[:8] for p in deleted), ['20261201', '20261205'])

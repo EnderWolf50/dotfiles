@@ -40,7 +40,7 @@ A command for the user names its shell as the fence language and uses that shell
 
 ## Changes
 
-- Before editing a config file chezmoi does not own, run `uv run --no-project --script ~/.agents/backup.py <file>...`: it copies each file under `~/.local/state/config-backups/`, where `origin.txt` beside the copies names the original path, and prunes to each file's three newest backups, none older than 7 days. Without arguments it lists them all. No other backup goes beside the original. The reply lists every touched file with the backup path the script printed, and every deleted backup, so a revert is one copy back.
+- Before editing a config file chezmoi does not own, run `uv run --no-project --script ~/.agents/backup.py <file>...`: it copies each file under `~/.local/state/config-backups/`, where `origin.txt` beside the copies names the original path, and prunes to each file's three newest different versions, none older than 7 days. Without arguments it lists them all. No other backup goes beside the original. The reply lists every touched file with the backup path the script printed, and every deleted backup, so a revert is one copy back.
 - A visual choice (glyphs, colors, layout) goes to the user as options to preview (`html_preview`, or an HTML file to open), and the edit follows their pick.
 - Closing a pull request or an issue, or a choice between options, waits for the user's answer on that item. "繼續" or "continue" moves the other work forward, and the reply lists what still waits.
 - A pull request merges on a green pipeline where the repository has one. A pipeline that does not start (billing, quota) leaves the merge waiting and the reply says why. A local check does not stand in for it.
