@@ -99,10 +99,11 @@ in its inline dependency metadata and merges only:
   transparency and system/light/dark selection remain local.
 
 `~/.codex/config.toml` remains a local file: models, providers, unrelated desktop preferences, hooks, trust,
-plugins and unrelated settings and comments are preserved. Before each change the helper saves
-`config.toml.bak-YYYYMMDD-HHMMSS-microseconds`; unchanged applies do not rewrite it. Each backup is followed by a
-prune (`.chezmoitemplates/prune-backups.py`): a file keeps at most its three newest backups, none older than 7 days.
-Agents run the same rule by hand with `uv run --no-project --script ~/.agents/prune-backups.py <file>`. Removing an MCP
+plugins and unrelated settings and comments are preserved. Before each change the helper backs
+it up; unchanged applies do not rewrite it. Every backup goes through `.chezmoitemplates/backup-file.py` into
+`~/.local/state/config-backups/<name>-<hash>/`, where `origin.txt` names the original path, and is followed by a prune
+of the whole folder: a file keeps at most its three newest backups, none older than 7 days. Agents back a file up by
+hand with `uv run --no-project --script ~/.agents/backup.py <file>`; without a file it lists every backup. Removing an MCP
 entry from the shared list does not delete its existing registration from either agent.
 
 Restart Codex or start a new CLI session after applying. This setup covers local Codex installations;

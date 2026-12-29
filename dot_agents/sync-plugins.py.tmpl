@@ -6,7 +6,6 @@
 Antigravity (agy) has no way to add a Claude Code marketplace, so it installs each declared plugin from
 Claude Code's installed copy; `agy plugin install <dir>` converts it. Claude Code is therefore synced first."""
 import argparse
-from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -15,7 +14,7 @@ import subprocess
 import sys
 import tomllib
 
-{{ includeTemplate "prune-backups.py" . }}
+{{ includeTemplate "backup-file.py" . }}
 
 CATALOG = json.loads({{ .agent_plugins | toJson | toJson }})
 
@@ -151,9 +150,7 @@ def backup_config(home, host):
                [home / ".claude/settings.json", home / ".claude/plugins/installed_plugins.json", home / ".claude/plugins/known_marketplaces.json"])
     for config in configs:
         if config.exists():
-            backup = config.with_name(config.name + datetime.now().strftime(".bak-%Y%m%d-%H%M%S-%f"))
-            shutil.copy2(config, backup)
-            prune_backups(config)
+            backup_file(config)
 
 
 def main():

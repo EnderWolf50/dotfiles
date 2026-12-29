@@ -81,25 +81,27 @@ class AgentPlugins(unittest.TestCase):
         self.assertTrue(rendered['enabledPlugins']['local@local'])
         self.assertTrue(rendered['enabledPlugins']['guards@enderwolf50'])
 
-    def test_prune_backups(self):
+    def test_backup_file(self):
         from datetime import datetime
-        prune = namespace['prune_backups']
+        backup, folders = namespace['backup_file'], namespace['backup_folders']
         with tempfile.TemporaryDirectory() as directory:
-            config = Path(directory) / 'settings.json'
-            config.write_text('{}')
-            names = ['20261208-120000-1', '20261207', '20261206-090000-x', '20261205', '20261120-old', 'codemode']
-            for name in names:
-                (Path(directory) / f'settings.json.bak-{name}').write_text(name)
-            (Path(directory) / 'other.json.bak-20261101').write_text('other')
-            old = datetime(2026, 11, 1).timestamp()   # an undated backup ages by mtime
-            os.utime(Path(directory) / 'settings.json.bak-codemode', (old, old))
-            deleted = prune(config, now=datetime(2026, 12, 8, 18))
-            left = sorted(p.name for p in Path(directory).glob('*.bak-*'))
-            self.assertEqual(left, ['other.json.bak-20261101', 'settings.json.bak-20261206-090000-x',
-                                    'settings.json.bak-20261207', 'settings.json.bak-20261208-120000-1'])
-            self.assertEqual(len(deleted), 3)   # over seven days old, by name or by mtime
-            (Path(directory) / 'settings.json.bak-20261208-130000').write_text('new')
-            self.assertEqual([p.name for p in prune(config, now=datetime(2026, 12, 8, 18))], ['settings.json.bak-20261206-090000-x'])   # the fourth newest
+            root, home = Path(directory) / 'state/backups', namespace['BACKUP_ROOT']
+            namespace['BACKUP_ROOT'] = root
+            self.addCleanup(namespace.__setitem__, 'BACKUP_ROOT', home)
+            one, two = Path(directory) / 'one/settings.json', Path(directory) / 'two/settings.json'
+            for config in (one, two):
+                config.parent.mkdir()
+                config.write_text(config.parent.name)
+            backup(two, now=datetime(2026, 12, 1))
+            for day in (5, 6, 7):
+                saved, deleted = backup(one, now=datetime(2026, 12, day))
+                self.assertEqual((saved.read_text(), deleted), ('one', []))
+            saved, deleted = backup(one, now=datetime(2026, 12, 8, 18))
+            # the fourth newest of this file, and the other file's backup past seven days
+            self.assertEqual(sorted(p.name[:8] for p in deleted), ['20261201', '20261205'])
+            self.assertEqual({origin: [b.name[:8] for b in backups] for origin, _, backups in folders()},
+                             {str(one): ['20261208', '20261207', '20261206'], str(two): []})
+            self.assertEqual([p.name for p in one.parent.iterdir()], ['settings.json'])   # nothing beside the original
 
     def test_agy_windows_hooks(self):
         restore = namespace['agy_windows_hooks']
