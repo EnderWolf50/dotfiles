@@ -1,0 +1,25 @@
+# /// script
+# requires-python = ">=3.11"
+# ///
+"""Back up config files under ~/.local/state/config-backups, keeping each file's five newest versions from the last
+30 days. Each file's folder there names the original path in origin.txt.
+
+Usage: uv run --no-project --script ~/.agents/backup.py <file>...   back up each file
+       uv run --no-project --script ~/.agents/backup.py             list every original and its backups"""
+import sys
+
+{{ includeTemplate "backup-file.py" . }}
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    for argument in sys.argv[1:]:
+        saved, deleted = backup_file(Path(argument).expanduser())
+        print(f"saved {saved}")
+        for old in deleted:
+            print(f"deleted {old}")
+    if not sys.argv[1:]:
+        for origin, _, backups in backup_folders():
+            if backups:
+                print(origin)
+            for backup in backups:
+                print(f"  {backup}")

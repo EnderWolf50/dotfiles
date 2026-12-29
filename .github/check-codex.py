@@ -84,15 +84,17 @@ class CodexSettingsTests(unittest.TestCase):
     def test_backup_and_idempotent_write(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "config.toml"
+            home, namespace["BACKUP_ROOT"] = namespace["BACKUP_ROOT"], Path(directory) / "backups"
+            self.addCleanup(namespace.__setitem__, "BACKUP_ROOT", home)
             path.write_bytes(LOCAL.encode("utf-8"))
             self.assertTrue(sync(path))
-            backups = list(path.parent.glob("config.toml.bak-*"))
+            backups = list(path.parent.glob("backups/*/*-config.toml"))
             self.assertEqual(len(backups), 1)
             self.assertEqual(backups[0].read_bytes(), LOCAL.encode("utf-8"))
             modified = path.stat().st_mtime_ns
             self.assertFalse(sync(path))
             self.assertEqual(path.stat().st_mtime_ns, modified)
-            self.assertEqual(len(list(path.parent.glob("config.toml.bak-*"))), 1)
+            self.assertEqual(len(list(path.parent.glob("backups/*/*-config.toml"))), 1)
 
     def test_invalid_config_stays_untouched(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -101,7 +103,7 @@ class CodexSettingsTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 sync(path)
             self.assertEqual(path.read_text(encoding="utf-8"), "[broken")
-            self.assertEqual(list(path.parent.glob("config.toml.bak-*")), [])
+            self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_instructions_on_both_operating_systems(self):
         for os_name in ("windows", "linux"):

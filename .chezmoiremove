@@ -8,3 +8,4 @@
 .claude/rules/karpathy-guidelines.md
 .claude/agents/explore.md
 .codex/agents/explore.toml
+.agents/prune-backups.py
