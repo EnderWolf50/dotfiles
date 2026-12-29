@@ -14,6 +14,25 @@ autoUpdatesChannel      = "latest"
 # Turning these off moves what was synced to ~/.claude/{skills,plugins}/.trash/ on the next start.
 syncClaudeAiSkills      = false
 syncClaudeAiPlugins     = false
+# claude.ai connectors stay out too, except Claude Docs, which has no other way in: gwscli (tools.toml) covers the
+# Google ones, the notion plugin (plugins.toml) Notion, the find-docs skill Context7, and the rest went unused.
+# Names match exactly, so a connector added on claude.ai later still loads until it is listed here. To use one
+# again, delete its line. Claude Code only: Codex and agy never load these connectors.
+deniedMcpServers        = [
+  { serverName = "claude.ai Gmail" },
+  { serverName = "claude.ai Google Calendar" },
+  { serverName = "claude.ai Google Docs" },
+  { serverName = "claude.ai Google Drive" },
+  { serverName = "claude.ai Google Drive e7aade62" },
+  { serverName = "claude.ai Google Sheets" },
+  { serverName = "claude.ai Google Slides" },
+  { serverName = "claude.ai Notion" },
+  { serverName = "claude.ai Figma" },
+  { serverName = "claude.ai Canva" },
+  { serverName = "claude.ai Context7" },
+  { serverName = "claude.ai Vercel" },
+  { serverName = "claude.ai Read Frog" },
+]
 
 # merge: keys written inside an object on every apply; the other keys of that object stay as they are.
 [claude.merge.permissions]
