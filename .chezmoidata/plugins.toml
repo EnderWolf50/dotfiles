@@ -21,6 +21,12 @@ hosts = ["claude", "codex"]
 auto_update = true
 codex_sparse = [".claude-plugin", "plugin"]
 
+# Claude only: Claude Code's own default marketplace, declared for the notion plugin below.
+[agent_plugins.marketplaces.claude-plugins-official]
+source = "anthropics/claude-plugins-official"
+hosts = ["claude"]
+auto_update = true
+
 [[agent_plugins.plugins]]
 id = "guards@enderwolf50"
 hosts = ["claude", "codex", "agy"]
@@ -36,3 +42,9 @@ hosts = ["claude", "agy"]
 [[agent_plugins.plugins]]
 id = "impeccable@impeccable"
 hosts = ["claude", "codex", "agy"]
+
+# Replaces the claude.ai Notion connector. Codex has its own notion@openai-curated, enabled locally; agy is left
+# out because the plugin's server needs an OAuth sign-in nobody has tried there. Sign in once per machine with /mcp.
+[[agent_plugins.plugins]]
+id = "notion@claude-plugins-official"
+hosts = ["claude"]

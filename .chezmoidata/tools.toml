@@ -448,6 +448,16 @@ after   = "rea setup --client claude_code --yes; on Windows then set mcpServers.
 note    = "Claude Code only: Codex and Antigravity get no rea server. `rea setup` registers it with absolute paths to mise's node and pnpm's hashed global store, which break on the next Node or rea upgrade; the pnpm `rea` shim does not move. The registration stays local, not in claude.toml [claude.mcp], which has no personal switch."
 
 [[tools]]
+name    = "Google Workspace CLI"
+check   = "gwscli"
+purpose = "Google Drive, Gmail, Docs, Sheets, Slides, Calendar and Tasks from the shell"
+used_by = "coding agents, through the gwscli skill the binary carries (run_onchange_after_gwscli-skill)"
+url     = "https://developers.google.com/workspace/guides/workspace-cli"
+npm     = "@googleworkspace/gwscli"
+after   = "gwscli auth setup, then gwscli auth login --bundle=readonly (needs a Desktop app OAuth client: the guide's Personal mode quick setup creates one)"
+note    = "Google's own CLI; `gws` (googleworkspace/cli) is the community one it replaces. The npm package is a launcher that keeps the binary under ~/.gwscli/npm and updates it at most once a day."
+
+[[tools]]
 name    = "uv"
 check   = "uvx"
 purpose = "Runs ~/.codex/sync-settings.py (uv run --script)"
