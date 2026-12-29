@@ -31,6 +31,11 @@
 [windows]
 	appendAtomically = false
 {{- end }}
+{{- with get . "worktreeRoot" }}
+# Where agents put the worktrees they make (shared instructions, "Changes"); asked by `chezmoi init`.
+[agent]
+	worktreeRoot = {{ . | replace "\\" "/" | quote }}
+{{- end }}
 # Machine-only settings (a work git server, say); not managed by chezmoi. Git skips it when missing.
 [include]
 	path = ~/.gitconfig.local

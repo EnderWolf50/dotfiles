@@ -3,10 +3,12 @@
 {{- $preset := promptChoiceOnce . "prompt.preset" "Prompt symbols (ascii if the font lacks ❯ ⇡ ✘)" (list "unicode" "ascii") "unicode" -}}
 {{- $personal := promptBoolOnce . "personal" "Personal development machine (installs personal tools and skills, including Railway CLI)" false -}}
 {{- $work := promptBoolOnce . "work" "Work machine (installs work-only skills, such as merge-pr)" false -}}
+{{- $worktreeRoot := promptStringOnce . "worktreeRoot" "Absolute folder for the git worktrees agents make, best the same as T3 Code's (empty: ~/.local/share/worktrees)" "" -}}
 
 [data]
     personal = {{ $personal }}
     work = {{ $work }}
+    worktreeRoot = {{ $worktreeRoot | quote }}
 
 [data.prompt]
     preset = {{ $preset | quote }}
