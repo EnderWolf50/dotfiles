@@ -1,2 +1,2 @@
-# Every repository: agent worktrees live inside the checkout (shared instructions, "Changes").
+# Every repository: where `claude --worktree` and Claude Code subagents put their worktrees.
 .claude/worktrees/

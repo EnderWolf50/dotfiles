@@ -1,8 +1,5 @@
 [core]
   pager = delta
-{{- if eq .chezmoi.os "windows" }}
-  longpaths = true   # a worktree inside a checkout adds to every path
-{{- end }}
 [interactive]
   diffFilter = delta --color-only
 [delta]
