@@ -1,0 +1,2 @@
+# Every repository: where `claude --worktree` and Claude Code subagents put their worktrees.
+.claude/worktrees/

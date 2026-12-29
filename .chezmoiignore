@@ -4,12 +4,13 @@ CLAUDE.md
 **/lazyvim.json
 
 {{ if eq .chezmoi.os "windows" -}}
-# Unix-side dotfiles. Shared with Windows: bump, enved (and pathed), herdr (HERDR_CONFIG_PATH), mise, nvim
+# Unix-side dotfiles. Shared with Windows: bump, enved (and pathed), git, herdr (HERDR_CONFIG_PATH), mise, nvim
 # (symlinked from %LOCALAPPDATA%), ripgrep (RIPGREP_CONFIG_PATH) and starship; lazygit is included from
 # AppData/Local/lazygit.
 .config/*
 !.config/bump
 !.config/enved
+!.config/git
 !.config/herdr
 !.config/mise
 !.config/nvim
