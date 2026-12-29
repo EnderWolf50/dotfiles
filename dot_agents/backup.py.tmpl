@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Back up config files under ~/.local/state/config-backups, keeping each file's three newest backups from the last
-seven days. Each file's folder there names the original path in origin.txt.
+"""Back up config files under ~/.local/state/config-backups, keeping each file's five newest versions from the last
+30 days. Each file's folder there names the original path in origin.txt.
 
 Usage: uv run --no-project --script ~/.agents/backup.py <file>...   back up each file
        uv run --no-project --script ~/.agents/backup.py             list every original and its backups"""

@@ -102,7 +102,7 @@ in its inline dependency metadata and merges only:
 plugins and unrelated settings and comments are preserved. Before each change the helper backs
 it up; unchanged applies do not rewrite it. Every backup goes through `.chezmoitemplates/backup-file.py` into
 `~/.local/state/config-backups/<parent>--<name>-<hash>/`, where `origin.txt` names the original path, and is followed by a prune
-of the whole folder: a file keeps at most its three newest different versions, none older than 7 days. Agents back a file up by
+of the whole folder: a file keeps at most its five newest different versions, none older than 30 days. Agents back a file up by
 hand with `uv run --no-project --script ~/.agents/backup.py <file>`; without a file it lists every backup. Removing an MCP
 entry from the shared list does not delete its existing registration from either agent.
 
@@ -130,7 +130,7 @@ previously kept in `claude.toml`. Other CC plugins and marketplaces remain in th
 `chezmoi apply` runs the shared helper after files are installed. It checks live native inventories,
 installs missing entries and updates declared ones, skips absent hosts, preserves local disabled choices, and leaves unrelated
 plugins alone. Hosts run in the order CC, Codex, agy, since agy installs from CC's copies. A failed install exits nonzero and is retried by the next apply. Native CLIs own caches;
-the helper backs up configuration/registries before changing them (pruned to the three newest, none older than 7 days)
+the helper backs up configuration/registries before changing them (pruned to the five newest, none older than 30 days)
 and never edits hook trust records.
 Removing a declaration does not uninstall anything. To preview, or to install without updating:
 

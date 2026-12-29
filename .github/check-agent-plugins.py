@@ -1,4 +1,7 @@
 """Test declared plugin reconciliation and generated agent definitions without installing plugins."""
+from contextlib import redirect_stderr
+from datetime import datetime
+import io
 import json
 import os
 from pathlib import Path
@@ -81,32 +84,66 @@ class AgentPlugins(unittest.TestCase):
         self.assertTrue(rendered['enabledPlugins']['local@local'])
         self.assertTrue(rendered['enabledPlugins']['guards@enderwolf50'])
 
+    def backup_sandbox(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.addCleanup(namespace.__setitem__, 'BACKUP_ROOT', namespace['BACKUP_ROOT'])
+        namespace['BACKUP_ROOT'] = Path(directory.name) / 'state/backups'
+        configs = [Path(directory.name) / name / 'settings.json' for name in ('one', 'two')]
+        for config in configs:
+            config.parent.mkdir()
+            config.write_text(config.parent.name)
+        return configs
+
     def test_backup_file(self):
-        from datetime import datetime
         backup, folders = namespace['backup_file'], namespace['backup_folders']
-        with tempfile.TemporaryDirectory() as directory:
-            root, home = Path(directory) / 'state/backups', namespace['BACKUP_ROOT']
-            namespace['BACKUP_ROOT'] = root
-            self.addCleanup(namespace.__setitem__, 'BACKUP_ROOT', home)
-            one, two = Path(directory) / 'one/settings.json', Path(directory) / 'two/settings.json'
-            for config in (one, two):
-                config.parent.mkdir()
-                config.write_text(config.parent.name)
-            backup(two, now=datetime(2026, 12, 1))
-            for day in (5, 6, 7):
-                one.write_text(str(day))
-                saved, deleted = backup(one, now=datetime(2026, 12, day))
-                self.assertEqual((saved.read_text(), deleted), (str(day), []))
-            self.assertRegex(saved.parent.name, r'^one--settings\.json-[0-9a-f]{8}$')
-            again, deleted = backup(one, now=datetime(2026, 12, 7, 12))
-            self.assertEqual((again.read_text(), deleted), ('7', [saved]))   # unchanged: replaces the newest
-            one.write_text('8')
-            saved, deleted = backup(one, now=datetime(2026, 12, 8, 18))
-            # the fourth newest of this file, and the other file's backup past seven days
-            self.assertEqual(sorted(p.name[:8] for p in deleted), ['20261201', '20261205'])
-            self.assertEqual({origin: [b.name[:8] for b in backups] for origin, _, backups in folders()},
-                             {str(one): ['20261208', '20261207', '20261206'], str(two): []})
-            self.assertEqual([p.name for p in one.parent.iterdir()], ['settings.json'])   # nothing beside the original
+        one, two = self.backup_sandbox()
+        backup(two, now=datetime(2026, 11, 1))
+        for day in range(1, 6):
+            one.write_text(str(day))
+            saved, deleted = backup(one, now=datetime(2026, 11, day))
+            self.assertEqual((saved.read_text(), deleted), (str(day), []))
+        self.assertRegex(saved.parent.name, r'^one--settings\.json-[0-9a-f]{8}$')
+        again, deleted = backup(one, now=datetime(2026, 11, 20))
+        self.assertEqual((again.read_text(), deleted), ('5', [saved]))   # unchanged: replaces the previous one
+        one.write_text('1')   # an older version again is a new backup
+        saved, deleted = backup(one, now=datetime(2026, 12, 1, 12))
+        # the sixth newest of this file, and the other file's only backup past thirty days
+        self.assertEqual(sorted((p.parent.name[:3], p.name[:8]) for p in deleted), [('one', '20261101'), ('two', '20261101')])
+        self.assertEqual({origin: [b.read_text() for b in backups] for origin, _, backups in folders()},
+                         {str(one): ['1', '5', '4', '3', '2'], str(two): []})
+        self.assertEqual([p.name for p in one.parent.iterdir()], ['settings.json'])   # nothing beside the original
+
+    def test_backup_same_moment_overwrites_nothing(self):
+        backup, now = namespace['backup_file'], datetime(2026, 12, 1)
+        one, _ = self.backup_sandbox()
+        first, _ = backup(one, now=now)
+        one.write_text('changed')
+        second, deleted = backup(one, now=now)
+        self.assertEqual((first.read_text(), second.read_text(), deleted), ('one', 'changed', []))
+        self.assertLess(first.name, second.name)
+
+    def test_backup_survives_other_agents(self):
+        backup = namespace['backup_file']
+        one, _ = self.backup_sandbox()
+        first, _ = backup(one, now=datetime(2026, 12, 1))
+        with patch('filecmp.cmp', side_effect=FileNotFoundError):   # the previous one vanished
+            second, deleted = backup(one, now=datetime(2026, 12, 2))
+        self.assertTrue(second.exists())
+        self.assertEqual(deleted, [])
+        errors = io.StringIO()
+        with patch.object(Path, 'unlink', side_effect=PermissionError('open elsewhere')), redirect_stderr(errors):
+            third, deleted = backup(one, now=datetime(2026, 12, 3))
+        self.assertEqual((third.exists(), second.exists(), deleted), (True, True, []))
+        self.assertIn('open elsewhere', errors.getvalue())
+
+    def test_failed_copy_keeps_backups(self):
+        backup = namespace['backup_file']
+        one, _ = self.backup_sandbox()
+        first, _ = backup(one, now=datetime(2026, 12, 1))
+        with patch('shutil.copy2', side_effect=OSError('disk full')), self.assertRaises(OSError):
+            backup(one, now=datetime(2026, 12, 2))
+        self.assertEqual(sorted(p.name for p in first.parent.iterdir()), [first.name, 'origin.txt'])
 
     def test_agy_windows_hooks(self):
         restore = namespace['agy_windows_hooks']
