@@ -1,0 +1,2 @@
+# Every repository: agent worktrees live inside the checkout (shared instructions, "Changes").
+.claude/worktrees/

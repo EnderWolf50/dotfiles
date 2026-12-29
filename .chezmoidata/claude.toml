@@ -77,7 +77,7 @@ autoUpdate = true
 [claude.append.autoMode]
 allow = [
   "$defaults",
-  "Own-repo cleanup: in the user's own repos (EnderWolf50/dotfiles at ~/.local/share/chezmoi with its worktrees under ~/.local/share/.wt/, EnderWolf50/skills at D:\\skills, EnderWolf50/claude-plugins at D:\\claude-plugins), `git worktree remove` of a clean worktree and `git branch -D` of a branch are allowed when that branch is merged or its commits are on origin, since GitHub keeps every commit.",
+  "Own-repo cleanup: in the user's own repos (EnderWolf50/dotfiles at ~/.local/share/chezmoi with its worktrees under .claude/worktrees/ there, EnderWolf50/skills at D:\\skills, EnderWolf50/claude-plugins at D:\\claude-plugins), `git worktree remove` of a clean worktree and `git branch -D` of a branch are allowed when that branch is merged or its commits are on origin, since GitHub keeps every commit.",
   "Own plugin edits: editing files of the user's own EnderWolf50/claude-plugins plugins under ~/.claude/plugins/marketplaces/enderwolf50/ or ~/.claude/plugins/cache/enderwolf50/ is allowed when the user asked for that change; it adds no permission rule, hook or guard bypass.",
 ]
 
