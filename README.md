@@ -35,6 +35,7 @@ the shared mise config (`dot_config/mise/config.toml.tmpl`: node, uv, java on a 
 | `.chezmoidata/tools.toml` | Programs the PowerShell profile and Claude Code use (CLIs, language servers by `lang`); npm-registry ones install with `pnpm add -g` |
 | `.chezmoidata/statusline.toml` | Claude Code statusline options (`preset` layout, `theme` colors, `icons`) |
 | `.chezmoidata/skills.toml` | Global agent skills (`skills` CLI), as folder paths inside each source repo; `run_onchange_after_sync-skills.*` installs the missing ones from GitHub, runs `skills update` (only changed folders reinstall) and removes the rest, on change and on the first apply of each day |
+| `run_onchange_after_gwscli-skill.*` | Installs the skill embedded in the `gwscli` binary (Google Drive, Gmail, Docs, Sheets and more) into `~/.agents/skills` (Codex, agy) and `~/.claude/skills` (CC), on the first apply of each day |
 | `.chezmoidata/plugins.toml`, `dot_agents/sync-plugins.py.tmpl` | Shared native plugin catalog for CC, Codex and Antigravity (agy); every apply installs missing entries, preserves local disabled choices, and uses host-specific refs/sparse checkouts; agy installs from CC's installed copy |
 | `.chezmoidata/claude.toml` | Claude Code settings kept the same everywhere: set / merged / seeded / appended keys of `settings.json`, the user-scope MCP servers (`[claude.mcp]`, registered in CC and agy by `run_onchange_after_claude-mcp.*` and merged into Codex by `sync-settings.py`; a server's `windows.args` are appended on Windows only, `~/` becoming the home directory). Removing a key here does not remove it from `settings.json` |
 | `.chezmoitemplates/agent-instructions.md.tmpl` | Shared global instructions, rendered as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/AGENTS.md` (agy's global rules), with tool-specific adapters |
@@ -61,6 +62,7 @@ share (MCP servers, plugins, skills, instructions) names all three: what each ho
 | MCP servers, `[claude.mcp]` | `claude mcp add -s user` | `~/.codex/config.toml` via `sync-settings.py` | `agy mcp add` (`~/.gemini/config/mcp_config.json`) |
 | Plugins, `plugins.toml` | marketplace install | marketplace install | `agy plugin install <CC's installed copy>`, which converts it |
 | Skills, `skills.toml` | linked from `~/.agents/skills` | `~/.agents/skills` | `~/.agents/skills` (discovered since agy 1.5.16) |
+| `gwscli` skill, `run_onchange_after_gwscli-skill.*` | own copy in `~/.claude/skills` | `~/.agents/skills` | `~/.agents/skills` |
 | Global instructions | `~/.claude/CLAUDE.md` | `~/.codex/AGENTS.md` | `~/.gemini/AGENTS.md` (`dot_gemini/`) |
 
 agy has no command to add a Claude Code marketplace, so `sync-plugins.py` installs each plugin declared for
@@ -119,7 +121,7 @@ See the plugin READMEs for coverage and failure behavior.
 ## Native agent plugins
 
 Declare a plugin once in `.chezmoidata/plugins.toml`, with its hosts and marketplace source. The shared
-catalog currently installs guards, skill-patches, Impeccable and pstack (CC and agy only)
+catalog currently installs guards, skill-patches, Impeccable, pstack (CC and agy only) and notion (CC only)
 through native CC/Codex/agy CLIs. Sparse paths (`claude_sparse`, `codex_sparse`) avoid cloning unrelated files.
 On Windows, agy's converter keeps only a hook's POSIX `command` and runs it through cmd.exe, so the helper copies
 each Claude Code `commandWindows` back into the converted `hooks.json` (plugins with their own `.antigravity-plugin` are left alone).

@@ -1,0 +1,14 @@
+{{ if ne .chezmoi.os "windows" -}}
+#!/bin/sh
+# Install the skill embedded in the gwscli binary for Codex and agy (~/.agents/skills) and Claude Code
+# (~/.claude/skills). It is in no repository, so skills.toml cannot list it, and the npm launcher updates the
+# binary without it; the date below refreshes it on the first apply of each day: {{ now | date "2006-01-02" }}
+{{ template "tool-path.sh" . }}
+# Where install-tools puts the pnpm global commands.
+PATH="$HOME/.local/share/pnpm/bin:$HOME/.local/share/pnpm:$PATH"
+command -v gwscli >/dev/null || { echo 'gwscli-skill: gwscli not found, skipped' >&2; exit 0; }
+for dir in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+  gwscli skills install --dir "$dir" --overwrite >/dev/null || echo "gwscli-skill: installing into $dir failed" >&2
+done
+exit 0
+{{ end -}}
